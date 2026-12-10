@@ -8,6 +8,7 @@
 
 <style>
 :root {
+  --bg: #181818;
   --main: #c4d8f4;
   --sub: #9baec6;
   --muted: #8199b6;
@@ -20,7 +21,7 @@
 html, body {
   margin: 0;
   padding: 0;
-  background: transparent;
+  background: var(--bg);
   font-family: 'Trebuchet MS', sans-serif;
 }
 
@@ -28,7 +29,7 @@ main {
   width: 100%;
   padding: 12px 8px 10px;
   text-align: center;
-  background: transparent;
+  background: var(--bg);
 }
 
 /* 상단 문구 */
@@ -97,6 +98,8 @@ main {
     opacity: 1;
   }
 }
+
+/* 작은 화면 대응 */
 
 @media (max-width: 360px) {
   .heading {
