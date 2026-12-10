@@ -1,13 +1,14 @@
-
 <!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
 <title>Weather</title>
 
 <style>
 :root {
+  color-scheme: dark;
   --bg: #181818;
   --main: #c4d8f4;
   --sub: #9baec6;
@@ -18,10 +19,14 @@
   box-sizing: border-box;
 }
 
-html, body {
+html {
+  background: var(--bg);
+}
+
+body {
   margin: 0;
   padding: 0;
-  background: var(--bg);
+  background: transparent;
   color: var(--sub);
   font-family: 'Trebuchet MS', sans-serif;
 }
@@ -31,7 +36,9 @@ main {
   width: 100%;
   padding: 12px 8px 10px;
   text-align: center;
-  background: var(--bg);
+  background: transparent;
+  border: none;
+  box-shadow: none;
 }
 
 .content {
@@ -316,36 +323,6 @@ svg {
     width: 100%;
     height: 13px;
   }
-}
-  /* 시계 위젯과 배경색 통일 */
-
-:root {
-  color-scheme: dark;
-  --bg: #181818;
-}
-
-html {
-  background: #181818 !important;
-}
-
-body {
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-}
-
-main,
-.dashboard,
-.weather,
-.weather-section,
-.weather-content,
-.container,
-.wrapper {
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  filter: none !important;
-  backdrop-filter: none !important;
 }
 </style>
 </head>
