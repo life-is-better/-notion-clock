@@ -8,7 +8,7 @@
 
 <style>
 :root {
-  --bg: #181818;
+  --bg: #191919;
   --main: #c4d8f4;
   --sub: #9baec6;
   --muted: #8199b6;
@@ -32,8 +32,6 @@ main {
   background: var(--bg);
 }
 
-/* 상단 문구 */
-
 .heading {
   color: var(--sub);
   font-size: 11px;
@@ -41,8 +39,6 @@ main {
   letter-spacing: 3px;
   line-height: 14px;
 }
-
-/* 시계 */
 
 .clock {
   display: flex;
@@ -70,8 +66,6 @@ main {
   letter-spacing: 1px;
 }
 
-/* 날짜 */
-
 .date {
   margin-top: 30px;
   color: var(--sub);
@@ -79,8 +73,6 @@ main {
   letter-spacing: 2px;
   line-height: 1.5;
 }
-
-/* 숫자 전환 애니메이션 */
 
 .flip {
   animation: flip .45s ease-out;
@@ -98,8 +90,6 @@ main {
     opacity: 1;
   }
 }
-
-/* 작은 화면 대응 */
 
 @media (max-width: 360px) {
   .heading {
@@ -139,13 +129,9 @@ main {
   </div>
 
   <div class="clock">
-
     <span class="hours" id="hours">00</span>
-
     <span class="minutes" id="minutes">00</span>
-
     <span class="seconds" id="seconds">00</span>
-
   </div>
 
   <div class="date" id="date"></div>
