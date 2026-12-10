@@ -4,113 +4,184 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MY SCHEDULE</title>
+
 <style>
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  color-scheme: dark;
+}
+
 body {
   margin: 0;
-  padding: 12px;
+  padding: 14px 18px;
   background: #191919;
-  color: #ededed;
-  font-family: Arial, sans-serif;
+  color: #c9d2e5;
+  font-family: "Segoe UI", Arial, sans-serif;
+  scrollbar-width: none;
 }
-.card {
-  background: #252525;
-  border-radius: 12px;
-  padding: 18px;
+
+body::-webkit-scrollbar {
+  display: none;
 }
+
 .header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  font-size: 11px;
+  letter-spacing: 2px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #333;
 }
-h2 { margin: 0; font-size: 20px; }
-#date {
-  color: #999;
-  font-size: 13px;
-  margin: 12px 0;
-}
+
 .current {
-  padding: 18px;
-  border-radius: 8px;
-  background: #526579;
+  margin: 18px 0;
+  padding: 5px 16px;
+  border-left: 3px solid #a4a1c2;
 }
-.current small { opacity: .8; }
-.current h3 { margin: 8px 0 0; }
-#next {
-  color: #aaa;
+
+.label {
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: #9da7ba;
+}
+
+.current h2 {
+  font-size: 27px;
+  font-weight: 400;
+  margin: 10px 0 3px;
+  letter-spacing: 1px;
+}
+
+.next {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 14px 0;
+  border-top: 1px solid #333;
+  border-bottom: 1px solid #333;
   font-size: 13px;
-  margin: 12px 0;
 }
-button {
-  width: 100%;
-  padding: 12px;
-  border: 0;
-  border-radius: 6px;
-  background: #333;
-  color: #ddd;
+
+.controls {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  padding: 10px 0;
+}
+
+button, a {
+  background: transparent;
+  border: none;
+  color: #aebbd0;
+  font-size: 11px;
+  letter-spacing: 2px;
   cursor: pointer;
+  padding: 8px;
+  text-decoration: none;
 }
+
+button:hover, a:hover {
+  color: #fff;
+}
+
 #schedule {
   display: none;
-  margin-top: 15px;
+  margin-top: 10px;
 }
+
+.timeline {
+  position: relative;
+  height: 800px;
+}
+
+.hour {
+  position: absolute;
+  width: 100%;
+  border-top: 1px solid #303030;
+  color: #8792a5;
+  font-size: 11px;
+  padding-top: 4px;
+}
+
 .event {
   position: absolute;
   left: 58px;
   right: 5px;
-  padding: 5px 10px;
-  border-radius: 5px;
+  padding: 5px 12px;
+  border-radius: 4px;
   font-size: 12px;
+  color: #edf0f6;
   overflow: hidden;
 }
-.timeline {
-  position: relative;
-  height: 816px;
+
+.event small {
+  font-size: 10px;
+  opacity: .8;
 }
-.hour {
-  position: absolute;
-  width: 100%;
-  height: 48px;
-  border-top: 1px solid #444;
-  color: #999;
-  font-size: 11px;
-}
+
 .now-line {
   position: absolute;
   left: 48px;
   right: 0;
   height: 2px;
-  background: #ff6464;
+  background: #e58b8b;
   z-index: 5;
 }
+
+.now-line::before {
+  content: "";
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  background: #e58b8b;
+  border-radius: 50%;
+  top: -2.5px;
+}
+
 </style>
 </head>
+
 <body>
 
-<div class="card">
-  <div class="header">
-    <h2>📅 TODAY SCHEDULE</h2>
-  </div>
-
-  <div id="date"></div>
-  <div class="current" id="current"></div>
-  <div id="next"></div>
-
-  <button id="toggle" onclick="toggleSchedule()">
-    전체 시간표 펼치기 ▾
-  </button>
-
-  <div id="schedule"></div>
+<div class="header">
+  <span id="date"></span>
+  <span id="clock"></span>
 </div>
 
+<div class="current" id="current"></div>
+
+<div class="next">
+  <span class="label">NEXT</span>
+  <span id="next"></span>
+</div>
+
+<div class="controls">
+  <button id="toggle" onclick="toggleSchedule()">
+    VIEW TIMETABLE ▾
+  </button>
+
+  <a href="?full=1" target="_blank"
+     rel="noopener noreferrer">
+    FULL VIEW ↗
+  </a>
+</div>
+
+<div id="schedule"></div>
+
 <script>
+
 const colors = {
-  life: "#526579",
-  study: "#7763a4",
-  work: "#487e68",
-  meal: "#a47c45",
-  exercise: "#a65858",
-  rest: "#497d99"
+  life: "#46576a",
+  study: "#6c6387",
+  work: "#426c60",
+  meal: "#897451",
+  exercise: "#865b61",
+  rest: "#48677b"
 };
 
 const workouts = [
@@ -123,11 +194,32 @@ const workouts = [
   "러닝"
 ];
 
+let expanded = false;
+let lastDay = "";
+
 function getKoreanTime() {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Seoul",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23"
+  }).formatToParts(new Date());
+
+  const p = Object.fromEntries(
+    parts.map(x => [x.type, x.value])
+  );
+
   return new Date(
-    new Date().toLocaleString("en-US", {
-      timeZone: "Asia/Seoul"
-    })
+    Number(p.year),
+    Number(p.month) - 1,
+    Number(p.day),
+    Number(p.hour),
+    Number(p.minute),
+    Number(p.second)
   );
 }
 
@@ -155,80 +247,110 @@ function formatTime(t) {
     String(Math.round((t % 1) * 60)).padStart(2, "0");
 }
 
+function renderTimeline(events) {
+  let html = '<div class="timeline">';
+
+  for (let h = 7; h <= 23; h++) {
+    html += `<div class="hour"
+      style="top:${(h - 7) * 48}px">
+      ${formatTime(h)}</div>`;
+  }
+
+  events.forEach(e => {
+    html += `<div class="event"
+      style="top:${(e[0] - 7) * 48}px;
+      height:${(e[1] - e[0]) * 48 - 2}px;
+      background:${colors[e[3]]}">
+      ${e[2]}<br>
+      <small>
+      ${formatTime(e[0])} — ${formatTime(e[1])}
+      </small>
+      </div>`;
+  });
+
+  html += '<div class="now-line" id="nowLine"></div>';
+  html += '</div>';
+
+  document.getElementById("schedule").innerHTML = html;
+}
+
 function update() {
   const now = getKoreanTime();
   const day = now.getDay();
-  const time = now.getHours() + now.getMinutes() / 60;
+  const time = now.getHours()
+    + now.getMinutes() / 60;
+
   const events = getEvents(day);
 
   document.getElementById("date").textContent =
-    now.toLocaleDateString("ko-KR", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-      weekday: "long"
-    }) + " · " + formatTime(time);
+    now.toLocaleDateString("en-US", {
+      weekday: "long",
+      month: "short",
+      day: "numeric"
+    }).toUpperCase();
+
+  document.getElementById("clock").textContent =
+    formatTime(time);
 
   const current = events.find(
     e => time >= e[0] && time < e[1]
   );
 
   const next = events.find(e => e[0] > time);
+
   const box = document.getElementById("current");
 
-  box.style.background = current
-    ? colors[current[3]] : colors.rest;
+  box.style.borderLeftColor =
+    current ? colors[current[3]] : "#64748b";
 
   box.innerHTML = current
-    ? `<small>${formatTime(current[0])} ~
-       ${formatTime(current[1])} · 현재 일정</small>
-       <h3>${current[2]}</h3>`
-    : "<small>현재 일정</small><h3>자유 시간</h3>";
+    ? `<div class="label">
+       NOW · ${formatTime(current[0])}
+       — ${formatTime(current[1])}
+       </div><h2>${current[2]}</h2>`
+    : `<div class="label">NOW</div>
+       <h2>자유 시간</h2>`;
 
   document.getElementById("next").textContent =
     next
-    ? "다음 일정 · " + formatTime(next[0]) + " " + next[2]
-    : "오늘의 예정된 일정이 끝났습니다.";
+    ? formatTime(next[0]) + " · " + next[2]
+    : "오늘 일정 종료";
 
-  let html = '<div class="timeline">';
+  const dateKey = now.toDateString();
 
-  for (let h = 7; h <= 23; h++) {
-    html += `<div class="hour"
-      style="top:${(h-7)*48}px">
-      ${formatTime(h)}</div>`;
+  if (lastDay !== dateKey) {
+    renderTimeline(events);
+    lastDay = dateKey;
   }
 
-  events.forEach(e => {
-    html += `<div class="event"
-      style="top:${(e[0]-7)*48}px;
-      height:${(e[1]-e[0])*48-2}px;
-      background:${colors[e[3]]}">
-      ${e[2]}<br>
-      ${formatTime(e[0])} ~ ${formatTime(e[1])}
-      </div>`;
-  });
+  const line = document.getElementById("nowLine");
 
-  if (time >= 7 && time <= 23) {
-    html += `<div class="now-line"
-      style="top:${(time-7)*48}px"></div>`;
+  if (line) {
+    line.style.display =
+      time >= 7 && time <= 23 ? "block" : "none";
+
+    line.style.top = (time - 7) * 48 + "px";
   }
-
-  html += "</div>";
-  document.getElementById("schedule").innerHTML = html;
 }
 
 function toggleSchedule() {
-  const schedule = document.getElementById("schedule");
-  const open = schedule.style.display === "block";
-  schedule.style.display = open ? "none" : "block";
+  expanded = !expanded;
+
+  document.getElementById("schedule").style.display =
+    expanded ? "block" : "none";
 
   document.getElementById("toggle").textContent =
-    open ? "전체 시간표 펼치기 ▾" : "시간표 접기 ▴";
+    expanded ? "CLOSE TIMETABLE ▴" : "VIEW TIMETABLE ▾";
 }
 
 update();
-setInterval(update, 1000);
-</script>
 
+if (new URLSearchParams(location.search).get("full") === "1") {
+  toggleSchedule();
+}
+
+setInterval(update, 1000);
+
+</script>
 </body>
 </html>
