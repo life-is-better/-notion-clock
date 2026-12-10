@@ -8,7 +8,6 @@
 
 <style>
 :root {
-  --bg: #181818;
   --main: #c4d8f4;
   --sub: #9baec6;
   --muted: #8199b6;
@@ -20,52 +19,62 @@
 
 html, body {
   margin: 0;
-  background: var(--bg);
+  padding: 0;
+  background: transparent;
   color: var(--sub);
   font-family: 'Trebuchet MS', sans-serif;
 }
 
 main {
   position: relative;
+  width: 100%;
   padding: 12px 8px 10px;
   text-align: center;
+  background: transparent;
 }
 
 .content {
   position: relative;
   z-index: 1;
-  max-width: 520px;
+  max-width: 560px;
   margin: auto;
 }
 
+/* 상단 제목 */
+
 .heading {
+  color: var(--sub);
   font-size: 11px;
+  font-weight: 400;
   letter-spacing: 3px;
+  line-height: 14px;
 }
 
 .location {
-  margin-top: 6px;
-  font-size: 10px;
+  margin-top: 7px;
+  font-size: 11px;
   letter-spacing: 2px;
   color: var(--muted);
 }
+
+/* 현재 날씨 */
 
 .current {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 12px;
-  margin: 8px 0 12px;
+  gap: 14px;
+  margin: 10px 0 15px;
 }
 
 .current-icon {
-  width: 62px;
-  height: 55px;
+  width: 72px;
+  height: 64px;
   flex-shrink: 0;
 }
 
 .temperature {
-  font-size: clamp(30px, 9vw, 46px);
+  font-size: clamp(36px, 10.8vw, 55px);
   font-weight: 300;
   line-height: 1;
   color: var(--main);
@@ -77,25 +86,25 @@ main {
 }
 
 .condition {
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: .5px;
 }
 
 .feels {
-  font-size: 9px;
-  margin-top: 5px;
+  font-size: 10px;
+  margin-top: 6px;
   color: var(--muted);
   white-space: nowrap;
 }
 
-/* 상세 날씨 정보 */
+/* 강수확률, 습도, 풍속, 미세먼지 */
 
 .details {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
-  max-width: 440px;
-  margin: 0 auto 14px;
+  max-width: 480px;
+  margin: 0 auto 17px;
 }
 
 .detail-top {
@@ -106,22 +115,22 @@ main {
 }
 
 .detail-icon {
-  width: 15px;
-  height: 15px;
+  width: 18px;
+  height: 18px;
   flex-shrink: 0;
   color: var(--main);
 }
 
 .value {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--main);
   white-space: nowrap;
 }
 
 .label {
-  font-size: 9px;
+  font-size: 10px;
   color: var(--muted);
-  margin-top: 4px;
+  margin-top: 5px;
 }
 
 /* 5일 날씨 예보 */
@@ -129,13 +138,13 @@ main {
 .forecast {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 8px;
-  max-width: 500px;
+  gap: 7px;
+  max-width: 540px;
   margin: auto;
 }
 
 .day-name {
-  font-size: 9px;
+  font-size: 10px;
   letter-spacing: .5px;
 }
 
@@ -144,22 +153,22 @@ main {
   justify-content: center;
   align-items: center;
   gap: 3px;
-  margin-top: 5px;
+  margin-top: 6px;
 }
 
 .day-icon {
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
   flex-shrink: 0;
 }
 
 .high {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--main);
 }
 
 .low {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--muted);
 }
 
@@ -177,7 +186,7 @@ svg {
   margin-top: 8px;
 }
 
-/* 데이터 출처 버튼 */
+/* 데이터 출처 */
 
 .info-button {
   position: absolute;
@@ -242,6 +251,11 @@ svg {
   overflow: hidden;
   pointer-events: none;
   z-index: 0;
+  mask-image: radial-gradient(
+    ellipse at center,
+    black 25%,
+    transparent 95%
+  );
 }
 
 .raindrop {
@@ -361,37 +375,59 @@ svg {
 
 /* 작은 화면 대응 */
 
+@media (max-width: 420px) {
+  .current { gap: 10px; }
+
+  .current-icon {
+    width: 62px;
+    height: 56px;
+  }
+
+  .details { gap: 4px; }
+  .detail-top { gap: 3px; }
+
+  .detail-icon {
+    width: 15px;
+    height: 15px;
+  }
+
+  .value { font-size: 12px; }
+  .label { font-size: 10px; }
+  .forecast { gap: 3px; }
+
+  .day-icon {
+    width: 23px;
+    height: 23px;
+  }
+
+  .day-row { gap: 2px; }
+  .high { font-size: 12px; }
+  .low { font-size: 10px; }
+}
+
 @media (max-width: 360px) {
   .heading {
     font-size: 10px;
     letter-spacing: 2px;
   }
 
+  .condition { font-size: 10px; }
+  .feels { font-size: 9px; }
   .current { gap: 8px; }
 
   .current-icon {
-    width: 48px;
-    height: 48px;
+    width: 54px;
+    height: 50px;
   }
 
-  .details { gap: 3px; }
-  .detail-top { gap: 3px; }
-
-  .detail-icon {
-    width: 12px;
-    height: 12px;
-  }
-
-  .value { font-size: 10px; }
-  .label { font-size: 8px; }
-  .forecast { gap: 3px; }
+  .value { font-size: 11px; }
+  .label { font-size: 9px; }
 
   .day-icon {
     width: 20px;
     height: 20px;
   }
 
-  .day-row { gap: 2px; }
   .high { font-size: 11px; }
   .low { font-size: 9px; }
 }
@@ -479,8 +515,6 @@ svg {
 
     <div class="details">
 
-      <!-- 강수확률 -->
-
       <div>
         <div class="detail-top">
           <div class="detail-icon">
@@ -499,8 +533,6 @@ svg {
         <div class="label">강수확률</div>
       </div>
 
-      <!-- 습도 -->
-
       <div>
         <div class="detail-top">
           <div class="detail-icon">
@@ -516,8 +548,6 @@ svg {
         </div>
         <div class="label">습도</div>
       </div>
-
-      <!-- 풍속 -->
 
       <div>
         <div class="detail-top">
@@ -536,8 +566,6 @@ svg {
         </div>
         <div class="label">풍속</div>
       </div>
-
-      <!-- 미세먼지 -->
 
       <div>
         <div class="detail-top">
@@ -749,7 +777,7 @@ function weatherIcon(code, night = false) {
   `;
 }
 
-/* 기존 날씨 배경 애니메이션 */
+/* 날씨 배경 애니메이션 */
 
 let lastEffect = '';
 
