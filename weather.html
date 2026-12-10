@@ -8,6 +8,7 @@
 
 <style>
 :root {
+  --bg: #181818;
   --main: #c4d8f4;
   --sub: #9baec6;
   --muted: #8199b6;
@@ -20,7 +21,7 @@
 html, body {
   margin: 0;
   padding: 0;
-  background: transparent;
+  background: var(--bg);
   color: var(--sub);
   font-family: 'Trebuchet MS', sans-serif;
 }
@@ -30,12 +31,11 @@ main {
   width: 100%;
   padding: 12px 8px 10px;
   text-align: center;
-  background: transparent;
+  background: var(--bg);
 }
 
 .content {
   position: relative;
-  z-index: 1;
   max-width: 560px;
   margin: auto;
 }
@@ -97,7 +97,7 @@ main {
   white-space: nowrap;
 }
 
-/* 강수확률, 습도, 풍속, 미세먼지 */
+/* 상세 날씨 정보 */
 
 .details {
   display: grid;
@@ -186,7 +186,7 @@ svg {
   margin-top: 8px;
 }
 
-/* 데이터 출처 */
+/* 데이터 출처 버튼 */
 
 .info-button {
   position: absolute;
@@ -241,136 +241,6 @@ svg {
   margin-top: 6px;
   font-size: 9px;
   color: var(--muted);
-}
-
-/* 날씨 배경 애니메이션 */
-
-#effects {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: 0;
-  mask-image: radial-gradient(
-    ellipse at center,
-    black 25%,
-    transparent 95%
-  );
-}
-
-.raindrop {
-  position: absolute;
-  top: -10%;
-  width: 1px;
-  height: 26px;
-  background: linear-gradient(
-    transparent, #8199b6
-  );
-  opacity: .35;
-  animation: rainfall linear infinite;
-}
-
-.snowflake {
-  position: absolute;
-  top: -10%;
-  border-radius: 50%;
-  background: #c4d8f4;
-  opacity: .5;
-  animation: snowfall linear infinite;
-}
-
-.cloudmist {
-  position: absolute;
-  width: 190px;
-  height: 65px;
-  border-radius: 50%;
-  background: #8199b6;
-  filter: blur(30px);
-  opacity: .09;
-  animation: cloudmove 14s ease-in-out infinite alternate;
-}
-
-.sunlight {
-  position: absolute;
-  top: -110px;
-  right: -70px;
-  width: 300px;
-  height: 300px;
-  background: radial-gradient(
-    circle, #dfc58b25, transparent 70%
-  );
-  animation: glow 6s ease-in-out infinite alternate;
-}
-
-.moonlight {
-  position: absolute;
-  top: -100px;
-  right: -50px;
-  width: 280px;
-  height: 280px;
-  background: radial-gradient(
-    circle, #c4d8f41c, transparent 70%
-  );
-  animation: glow 8s ease-in-out infinite alternate;
-}
-
-.star {
-  position: absolute;
-  width: 2px;
-  height: 2px;
-  border-radius: 50%;
-  background: #c4d8f4;
-  animation: twinkle 4s ease-in-out infinite alternate;
-}
-
-.thunder {
-  position: absolute;
-  inset: 0;
-  background: #c4d8f4;
-  opacity: 0;
-  animation: lightning 14s ease-in-out infinite;
-}
-
-@keyframes rainfall {
-  from {
-    top: -10%;
-    transform: translateX(0);
-  }
-  to {
-    top: 110%;
-    transform: translateX(-40px);
-  }
-}
-
-@keyframes snowfall {
-  from {
-    top: -10%;
-    transform: translateX(0);
-  }
-  to {
-    top: 110%;
-    transform: translateX(45px);
-  }
-}
-
-@keyframes cloudmove {
-  from { transform: translateX(-50px); }
-  to { transform: translateX(160px); }
-}
-
-@keyframes glow {
-  from { opacity: .4; }
-  to { opacity: 1; }
-}
-
-@keyframes twinkle {
-  from { opacity: .1; }
-  to { opacity: .65; }
-}
-
-@keyframes lightning {
-  0%, 90%, 100% { opacity: 0; }
-  95% { opacity: .04; }
 }
 
 /* 작은 화면 대응 */
@@ -447,18 +317,12 @@ svg {
     height: 13px;
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  #effects { display: none; }
-}
 </style>
 </head>
 
 <body>
 
 <main>
-  <div id="effects" aria-hidden="true"></div>
-
   <div class="content">
 
     <div class="heading">TODAY'S WEATHER</div>
@@ -515,6 +379,8 @@ svg {
 
     <div class="details">
 
+      <!-- 강수확률 -->
+
       <div>
         <div class="detail-top">
           <div class="detail-icon">
@@ -533,6 +399,8 @@ svg {
         <div class="label">강수확률</div>
       </div>
 
+      <!-- 습도 -->
+
       <div>
         <div class="detail-top">
           <div class="detail-icon">
@@ -548,6 +416,8 @@ svg {
         </div>
         <div class="label">습도</div>
       </div>
+
+      <!-- 풍속 -->
 
       <div>
         <div class="detail-top">
@@ -566,6 +436,8 @@ svg {
         </div>
         <div class="label">풍속</div>
       </div>
+
+      <!-- 미세먼지 -->
 
       <div>
         <div class="detail-top">
@@ -777,142 +649,6 @@ function weatherIcon(code, night = false) {
   `;
 }
 
-/* 날씨 배경 애니메이션 */
-
-let lastEffect = '';
-
-function setWeatherEffect(code, isDay) {
-
-  let mode;
-
-  if (code == null) {
-    mode = 'none';
-  } else if (code >= 95) {
-    mode = 'thunder';
-  } else if (
-    (code >= 71 && code <= 77) ||
-    (code >= 85 && code <= 86)
-  ) {
-    mode = 'snow';
-  } else if (code >= 51) {
-    mode = 'rain';
-  } else if (code >= 45) {
-    mode = 'fog';
-  } else if (code === 3) {
-    mode = 'cloud';
-  } else if (code === 2) {
-    mode = isDay ? 'partly' : 'nightcloud';
-  } else {
-    mode = isDay ? 'sun' : 'night';
-  }
-
-  if (mode === lastEffect) return;
-
-  lastEffect = mode;
-
-  const layer = $('effects');
-  layer.innerHTML = '';
-
-  function add(className, styles = {}) {
-    const element = document.createElement('div');
-
-    element.className = className;
-
-    Object.assign(element.style, styles);
-
-    layer.appendChild(element);
-  }
-
-  if (mode === 'rain' || mode === 'thunder') {
-
-    for (let i = 0; i < 38; i++) {
-
-      add('raindrop', {
-        left: Math.random() * 105 + '%',
-
-        animationDuration:
-          (0.9 + Math.random() * 0.8) + 's',
-
-        animationDelay:
-          (-Math.random() * 3) + 's',
-
-        height:
-          (15 + Math.random() * 20) + 'px'
-      });
-
-    }
-
-    if (mode === 'thunder') add('thunder');
-
-  } else if (mode === 'snow') {
-
-    for (let i = 0; i < 28; i++) {
-
-      const size = 2 + Math.random() * 4;
-
-      add('snowflake', {
-        left: Math.random() * 100 + '%',
-
-        width: size + 'px',
-        height: size + 'px',
-
-        animationDuration:
-          (5 + Math.random() * 6) + 's',
-
-        animationDelay:
-          (-Math.random() * 10) + 's'
-      });
-
-    }
-
-  } else {
-
-    if (mode === 'sun' || mode === 'partly') {
-      add('sunlight');
-    }
-
-    if (mode === 'night' || mode === 'nightcloud') {
-
-      add('moonlight');
-
-      for (let i = 0; i < 15; i++) {
-
-        add('star', {
-          left: Math.random() * 100 + '%',
-          top: Math.random() * 100 + '%',
-
-          animationDelay:
-            (-Math.random() * 5) + 's'
-        });
-
-      }
-
-    }
-
-    if (
-      ['cloud', 'fog', 'partly', 'nightcloud']
-        .includes(mode)
-    ) {
-
-      for (let i = 0; i < 3; i++) {
-
-        add('cloudmist', {
-          left: (i * 25 - 10) + '%',
-          top: (i * 30 + 10) + '%',
-
-          animationDelay: (-i * 4) + 's',
-
-          opacity: mode === 'fog' ? '.16' : '.09'
-        });
-
-      }
-
-    }
-
-  }
-
-}
-
 /* 미세먼지 등급 */
 
 function dustLevel(pm10, pm25) {
@@ -990,11 +726,6 @@ async function loadWeather() {
 
     $('currentIcon').innerHTML =
       weatherIcon(c.weather_code, c.is_day === 0);
-
-    setWeatherEffect(
-      c.weather_code,
-      c.is_day === 1
-    );
 
     $('humidity').textContent =
       rounded(c.relative_humidity_2m) + '%';
