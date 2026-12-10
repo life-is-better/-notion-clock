@@ -12,11 +12,11 @@
   --main: #c4d8f4;
   --sub: #9baec6;
   --muted: #8199b6;
-  --sun: #dfc58b;
-  --cloud: #b6cbe5;
 }
 
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 html, body {
   margin: 0;
@@ -27,24 +27,25 @@ html, body {
 
 main {
   position: relative;
-  overflow: hidden;
-  padding: 24px 12px 14px;
+  padding: 12px 8px 10px;
   text-align: center;
 }
 
 .content {
   position: relative;
   z-index: 1;
+  max-width: 520px;
+  margin: auto;
 }
 
 .heading {
-  font-size: 12px;
-  letter-spacing: 4px;
+  font-size: 11px;
+  letter-spacing: 3px;
 }
 
 .location {
-  margin-top: 12px;
-  font-size: 11px;
+  margin-top: 6px;
+  font-size: 10px;
   letter-spacing: 2px;
   color: var(--muted);
 }
@@ -53,92 +54,113 @@ main {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 24px;
-  margin: 20px 0 24px;
+  gap: 12px;
+  margin: 8px 0 12px;
 }
 
 .current-icon {
-  width: 95px;
-  height: 85px;
+  width: 62px;
+  height: 55px;
   flex-shrink: 0;
 }
 
-.current-info { text-align: left; }
-
 .temperature {
-  font-size: clamp(38px, 11vw, 64px);
+  font-size: clamp(30px, 9vw, 46px);
   font-weight: 300;
-  line-height: 1.1;
+  line-height: 1;
   color: var(--main);
+  white-space: nowrap;
+}
+
+.current-info {
+  text-align: left;
 }
 
 .condition {
-  margin-top: 6px;
-  font-size: 12px;
-  letter-spacing: 1px;
+  font-size: 10px;
+  letter-spacing: .5px;
 }
 
 .feels {
-  font-size: 11px;
-  margin-top: 6px;
+  font-size: 9px;
+  margin-top: 5px;
   color: var(--muted);
+  white-space: nowrap;
 }
+
+/* 상세 날씨 정보 */
 
 .details {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-  max-width: 420px;
-  margin: 0 auto 28px;
+  gap: 8px;
+  max-width: 440px;
+  margin: 0 auto 14px;
+}
+
+.detail-top {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
 }
 
 .detail-icon {
-  width: 25px;
-  height: 25px;
-  margin: 0 auto 8px;
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
   color: var(--main);
 }
 
 .value {
-  font-size: 14px;
+  font-size: 11px;
   color: var(--main);
   white-space: nowrap;
 }
 
 .label {
-  font-size: 11px;
+  font-size: 9px;
   color: var(--muted);
-  margin-top: 6px;
+  margin-top: 4px;
 }
+
+/* 5일 날씨 예보 */
 
 .forecast {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 16px;
-  max-width: 460px;
+  gap: 8px;
+  max-width: 500px;
   margin: auto;
 }
 
 .day-name {
-  font-size: 11px;
-  letter-spacing: 1px;
+  font-size: 9px;
+  letter-spacing: .5px;
+}
+
+.day-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 3px;
+  margin-top: 5px;
 }
 
 .day-icon {
-  width: 36px;
-  height: 36px;
-  margin: 10px auto 6px;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
 }
 
 .high {
-  font-size: 18px;
+  font-size: 12px;
   color: var(--main);
 }
 
 .low {
-  font-size: 12px;
+  font-size: 10px;
   color: var(--muted);
-  margin-top: 5px;
 }
 
 svg {
@@ -146,24 +168,73 @@ svg {
   height: 100%;
 }
 
-.footer {
-  margin-top: 22px;
+#status {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+#status:not(:empty) {
+  margin-top: 8px;
+}
+
+/* 데이터 출처 버튼 */
+
+.info-button {
+  position: absolute;
+  top: -3px;
+  right: 0;
+  border: 0;
+  padding: 3px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.info-button:hover {
+  color: var(--main);
+}
+
+.info-panel {
+  position: absolute;
+  top: 23px;
+  right: 0;
+  z-index: 5;
+  width: 230px;
+  max-width: 95%;
+  padding: 12px;
+  border: 1px solid #414c59;
+  border-radius: 7px;
+  background: #20242a;
+  color: var(--sub);
+  text-align: left;
+  font-size: 11px;
+  line-height: 1.6;
+  box-shadow: 0 4px 15px #0005;
+}
+
+.info-panel[hidden] {
+  display: none;
+}
+
+.info-panel a {
+  color: var(--main);
+  text-decoration: underline;
+}
+
+.info-title {
+  color: var(--main);
+  font-size: 12px;
+  margin-bottom: 5px;
+}
+
+.info-note {
+  margin-top: 6px;
   font-size: 9px;
   color: var(--muted);
 }
 
-.footer a {
-  color: inherit;
-  text-decoration: none;
-}
-
-#status {
-  font-size: 11px;
-  margin-top: 10px;
-  color: var(--muted);
-}
-
-/* Weather animations */
+/* 날씨 배경 애니메이션 */
 
 #effects {
   position: absolute;
@@ -247,13 +318,25 @@ svg {
 }
 
 @keyframes rainfall {
-  from { top: -10%; transform: translateX(0); }
-  to { top: 110%; transform: translateX(-40px); }
+  from {
+    top: -10%;
+    transform: translateX(0);
+  }
+  to {
+    top: 110%;
+    transform: translateX(-40px);
+  }
 }
 
 @keyframes snowfall {
-  from { top: -10%; transform: translateX(0); }
-  to { top: 110%; transform: translateX(45px); }
+  from {
+    top: -10%;
+    transform: translateX(0);
+  }
+  to {
+    top: 110%;
+    transform: translateX(45px);
+  }
 }
 
 @keyframes cloudmove {
@@ -276,12 +359,57 @@ svg {
   95% { opacity: .04; }
 }
 
-@media (max-width: 340px) {
-  .details { gap: 4px; }
-  .forecast { gap: 5px; }
-  .value { font-size: 12px; }
-  .day-name { font-size: 10px; }
-  .current { gap: 12px; }
+/* 작은 화면 대응 */
+
+@media (max-width: 360px) {
+  .heading {
+    font-size: 10px;
+    letter-spacing: 2px;
+  }
+
+  .current { gap: 8px; }
+
+  .current-icon {
+    width: 48px;
+    height: 48px;
+  }
+
+  .details { gap: 3px; }
+  .detail-top { gap: 3px; }
+
+  .detail-icon {
+    width: 12px;
+    height: 12px;
+  }
+
+  .value { font-size: 10px; }
+  .label { font-size: 8px; }
+  .forecast { gap: 3px; }
+
+  .day-icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .day-row { gap: 2px; }
+  .high { font-size: 11px; }
+  .low { font-size: 9px; }
+}
+
+@media (max-width: 320px) {
+  .day-row { flex-wrap: wrap; }
+
+  .day-icon {
+    width: 100%;
+    height: 20px;
+  }
+
+  .detail-top { flex-wrap: wrap; }
+
+  .detail-icon {
+    width: 100%;
+    height: 13px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -291,97 +419,159 @@ svg {
 </head>
 
 <body>
+
 <main>
   <div id="effects" aria-hidden="true"></div>
 
   <div class="content">
+
     <div class="heading">TODAY'S WEATHER</div>
+
+    <button class="info-button"
+            id="infoButton"
+            aria-label="날씨 데이터 출처"
+            aria-expanded="false"
+            aria-controls="infoPanel">ⓘ</button>
+
+    <div class="info-panel" id="infoPanel" hidden>
+
+      <div class="info-title">Data sources</div>
+
+      Weather:
+      <a href="https://open-meteo.com/"
+         target="_blank" rel="noopener">
+        Open-Meteo
+      </a><br>
+
+      Air quality:
+      <a href="https://atmosphere.copernicus.eu/"
+         target="_blank" rel="noopener">
+        CAMS
+      </a><br>
+
+      License:
+      <a href="https://creativecommons.org/licenses/by/4.0/"
+         target="_blank" rel="noopener">
+        CC BY 4.0
+      </a>
+
+      <div class="info-note">
+        기온 반올림 및 미세먼지 등급 변환 적용.
+        미세먼지는 모델 예측값 기준입니다.
+      </div>
+
+    </div>
+
     <div class="location" id="location">SEOUL</div>
 
     <div class="current">
+
       <div class="current-icon" id="currentIcon"></div>
 
+      <div class="temperature" id="temp">--°C</div>
+
       <div class="current-info">
-        <div class="temperature" id="temp">--°C</div>
         <div class="condition" id="condition">LOADING</div>
         <div class="feels" id="feels">FEELS LIKE --°C</div>
       </div>
+
     </div>
 
     <div class="details">
 
+      <!-- 강수확률 -->
+
       <div>
-        <div class="detail-icon">
-          <svg viewBox="0 0 24 24" fill="none"
-               stroke="currentColor" stroke-width="1.6"
-               stroke-linecap="round">
-            <path d="M3 12a9 9 0 0 1 18 0Z"/>
-            <path d="M12 12v7a2 2 0 0 0 4 0M12 3V1"/>
-          </svg>
+        <div class="detail-top">
+          <div class="detail-icon">
+            <svg viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.6"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+              <path d="M3 12a9 9 0 0 1 18 0Z"/>
+              <path d="M12 12v7a2 2 0 0 0 4 0M12 3V1"/>
+            </svg>
+          </div>
+          <div class="value" id="rain">--%</div>
         </div>
-        <div class="value" id="rain">--%</div>
         <div class="label">강수확률</div>
       </div>
 
+      <!-- 습도 -->
+
       <div>
-        <div class="detail-icon">
-          <svg viewBox="0 0 24 24" fill="none"
-               stroke="currentColor" stroke-width="1.6">
-            <path d="M12 3C9 7 5 11 5 15a7 7 0 0 0 14 0c0-4-4-8-7-12Z"/>
-            <path d="M8 15a4 4 0 0 0 4 4"/>
-          </svg>
+        <div class="detail-top">
+          <div class="detail-icon">
+            <svg viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.6">
+              <path d="M12 3C9 7 5 11 5 15a7 7 0 0 0 14 0c0-4-4-8-7-12Z"/>
+              <path d="M8 15a4 4 0 0 0 4 4"/>
+            </svg>
+          </div>
+          <div class="value" id="humidity">--%</div>
         </div>
-        <div class="value" id="humidity">--%</div>
         <div class="label">습도</div>
       </div>
 
+      <!-- 풍속 -->
+
       <div>
-        <div class="detail-icon">
-          <svg viewBox="0 0 24 24" fill="none"
-               stroke="currentColor" stroke-width="1.6"
-               stroke-linecap="round">
-            <path d="M3 8h13a3 3 0 1 0-3-3"/>
-            <path d="M2 12h18a3 3 0 1 1-3 3"/>
-            <path d="M4 16h8a3 3 0 1 1-3 3"/>
-          </svg>
+        <div class="detail-top">
+          <div class="detail-icon">
+            <svg viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.6"
+                 stroke-linecap="round">
+              <path d="M3 8h13a3 3 0 1 0-3-3"/>
+              <path d="M2 12h18a3 3 0 1 1-3 3"/>
+              <path d="M4 16h8a3 3 0 1 1-3 3"/>
+            </svg>
+          </div>
+          <div class="value" id="wind">-- m/s</div>
         </div>
-        <div class="value" id="wind">-- m/s</div>
         <div class="label">풍속</div>
       </div>
 
+      <!-- 미세먼지 -->
+
       <div>
-        <div class="detail-icon" id="dustIcon">
-          <svg viewBox="0 0 24 24" fill="none"
-               stroke="currentColor" stroke-width="1.6"
-               stroke-linecap="round">
-            <path d="M20 3C8 3 3 8 5 15c2 7 15 5 15-12Z"/>
-            <path d="M3 22 15 10"/>
-          </svg>
+        <div class="detail-top">
+          <div class="detail-icon" id="dustIcon">
+            <svg viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.6"
+                 stroke-linecap="round">
+              <path d="M20 3C8 3 3 8 5 15c2 7 15 5 15-12Z"/>
+              <path d="M3 22 15 10"/>
+            </svg>
+          </div>
+          <div class="value" id="dust">--</div>
         </div>
-        <div class="value" id="dust">--</div>
         <div class="label">미세먼지</div>
       </div>
 
     </div>
 
     <div class="forecast" id="forecast"></div>
+
     <div id="status"></div>
 
-    <div class="footer">
-      Weather data by
-      <a href="https://open-meteo.com/"
-         target="_blank" rel="noopener">
-        Open-Meteo
-      </a>
-      · Air quality: CAMS
-    </div>
   </div>
 </main>
 
 <script>
+
 const $ = id => document.getElementById(id);
 
-const params = new URLSearchParams(location.search);
+/* 지역 설정 */
+
+const params = new URLSearchParams(window.location.search);
 
 const city = params.get('city') || 'SEOUL';
 const lat = Number(params.get('lat') || 37.5665);
@@ -389,7 +579,38 @@ const lon = Number(params.get('lon') || 126.9780);
 
 $('location').textContent = '⌖ ' + city.toUpperCase();
 
+/* 데이터 출처 팝업 */
+
+function setInfo(open) {
+  $('infoPanel').hidden = !open;
+
+  $('infoButton').setAttribute(
+    'aria-expanded', String(open)
+  );
+}
+
+$('infoButton').addEventListener('click', event => {
+  event.stopPropagation();
+  setInfo($('infoPanel').hidden);
+});
+
+document.addEventListener('click', event => {
+  if (
+    !$('infoPanel').contains(event.target) &&
+    !$('infoButton').contains(event.target)
+  ) {
+    setInfo(false);
+  }
+});
+
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') setInfo(false);
+});
+
+/* 날씨 상태 */
+
 function weatherName(code) {
+  if (code == null) return 'UNKNOWN';
   if (code === 0) return 'CLEAR';
   if (code === 1) return 'MOSTLY CLEAR';
   if (code === 2) return 'PARTLY CLOUDY';
@@ -400,88 +621,145 @@ function weatherName(code) {
   if (code <= 77) return 'SNOW';
   if (code <= 82) return 'RAIN SHOWERS';
   if (code <= 86) return 'SNOW SHOWERS';
+
   return 'THUNDERSTORM';
 }
 
+/* 단색 라인 날씨 아이콘 */
+
 function weatherIcon(code, night = false) {
+
   const sun = `
-    <g stroke="#dfc58b" stroke-width="2.5"
-       stroke-linecap="round">
-      <path d="M34 3v8 M34 51v8
-               M6 31h8 M54 31h8
-               M14 11l6 6 M48 45l6 6
-               M14 51l6-6 M48 17l6-6"/>
-    </g>
-    <circle cx="34" cy="31" r="16"
-            fill="#dfc58b"/>`;
+    <circle cx="12" cy="12" r="4"/>
+    <path d="M12 2v2
+             M12 20v2
+             M2 12h2
+             M20 12h2
+             M4.93 4.93l1.42 1.42
+             M17.65 17.65l1.42 1.42
+             M4.93 19.07l1.42-1.42
+             M17.65 6.35l1.42-1.42"/>
+  `;
 
   const moon = `
-    <path d="M45 9a25 25 0 1 0 12 42
-             A25 25 0 0 1 45 9Z"
-          fill="#c4d8f4"/>`;
+    <path d="M20.9 13.35
+             A9 9 0 1 1 10.65 3.1
+             A7 7 0 0 0 20.9 13.35Z"/>
+  `;
 
   const cloud = `
-    <path d="M28 73C8 73 9 49 28 48
-             C31 29 62 31 66 50
-             C89 45 94 73 72 73Z"
-          fill="#b6cbe5"/>`;
+    <path d="M6 19
+             a4 4 0 1 1 .8-7.92
+             A6 6 0 0 1 18.5 10
+             A4.5 4.5 0 0 1 18.5 19Z"/>
+  `;
+
+  const upperCloud = `
+    <path d="M5 15
+             a4 4 0 1 1 .8-7.92
+             A6 6 0 0 1 17.5 6
+             A4.5 4.5 0 0 1 17.5 15Z"/>
+  `;
 
   let content = '';
 
-  if (code <= 1) {
-    content = `<g transform="translate(16 12)">
-      ${night ? moon : sun}</g>`;
+  if (code == null) {
+
+    content = `
+      <circle cx="12" cy="12" r="9"/>
+      <path d="M9 9a3 3 0 1 1 4 2.8
+               c-1 .5-1 1.2-1 2.2
+               M12 17h.01"/>
+    `;
+
+  } else if (code <= 1) {
+
+    content = night ? moon : sun;
+
   } else if (code === 2) {
-    content = (night ? moon : sun) + cloud;
+
+    content = night
+      ? `
+        <path d="M12 3
+                 A5 5 0 0 0 8 9
+                 M12 3
+                 A5 5 0 0 0 16 8"/>
+        ${cloud}
+      `
+      : `
+        <path d="M8 1v2
+                 M1 8h2
+                 M3 3l1.5 1.5
+                 M12 4l1.5-1.5
+                 M4.5 9A4 4 0 0 1 12 6"/>
+        ${cloud}
+      `;
+
   } else if (code === 3) {
+
     content = cloud;
+
   } else if (code <= 48) {
-    content = `<g stroke="#b6cbe5"
-      stroke-width="5" stroke-linecap="round">
-      <path d="M20 32h60 M10 45h65
-               M25 58h65 M15 71h60"/>
-      </g>`;
+
+    content = `
+      ${upperCloud}
+      <path d="M3 18h18 M6 21h12"/>
+    `;
+
   } else if (
     (code >= 71 && code <= 77) ||
     (code >= 85 && code <= 86)
   ) {
-    content = `<g transform="translate(0 -14)">
-      ${cloud}</g>
-      <g fill="#c4d8f4">
-        <circle cx="28" cy="73" r="3"/>
-        <circle cx="50" cy="81" r="3"/>
-        <circle cx="72" cy="73" r="3"/>
-      </g>`;
+
+    content = `
+      ${upperCloud}
+      <path d="M6 18v4 M4 20h4
+               M12 17v4 M10 19h4
+               M18 18v4 M16 20h4"/>
+    `;
+
   } else if (code >= 95) {
-    content = `<g transform="translate(0 -15)">
-      ${cloud}</g>
-      <path d="M51 56 39 74h12l-5 15
-               22-23H54l8-10Z"
-            fill="#dfc58b"/>`;
+
+    content = `
+      ${upperCloud}
+      <path d="M13 15l-4 4h4l-2 4 6-6h-4l2-2"/>
+    `;
+
   } else {
-    content = `<g transform="translate(0 -14)">
-      ${cloud}</g>
-      <g stroke="#77b8e8" stroke-width="3"
-         stroke-linecap="round">
-        <path d="M30 66l-6 12
-                 M50 66l-6 12
-                 M70 66l-6 12"/>
-      </g>`;
+
+    content = `
+      ${upperCloud}
+      <path d="M7 18l-1 3
+               M12 18l-1 3
+               M17 18l-1 3"/>
+    `;
+
   }
 
-  return `<svg viewBox="0 0 100 90"
-    xmlns="http://www.w3.org/2000/svg">
-    ${content}</svg>`;
+  return `
+    <svg viewBox="0 0 24 24"
+         xmlns="http://www.w3.org/2000/svg"
+         fill="none"
+         stroke="#c4d8f4"
+         stroke-width="1.25"
+         stroke-linecap="round"
+         stroke-linejoin="round">
+      ${content}
+    </svg>
+  `;
 }
 
-/* Background animation */
+/* 기존 날씨 배경 애니메이션 */
 
 let lastEffect = '';
 
 function setWeatherEffect(code, isDay) {
+
   let mode;
 
-  if (code >= 95) {
+  if (code == null) {
+    mode = 'none';
+  } else if (code >= 95) {
     mode = 'thunder';
   } else if (
     (code >= 71 && code <= 77) ||
@@ -501,6 +779,7 @@ function setWeatherEffect(code, isDay) {
   }
 
   if (mode === lastEffect) return;
+
   lastEffect = mode;
 
   const layer = $('effects');
@@ -508,94 +787,138 @@ function setWeatherEffect(code, isDay) {
 
   function add(className, styles = {}) {
     const element = document.createElement('div');
+
     element.className = className;
+
     Object.assign(element.style, styles);
+
     layer.appendChild(element);
   }
 
   if (mode === 'rain' || mode === 'thunder') {
+
     for (let i = 0; i < 38; i++) {
+
       add('raindrop', {
         left: Math.random() * 105 + '%',
+
         animationDuration:
           (0.9 + Math.random() * 0.8) + 's',
+
         animationDelay:
           (-Math.random() * 3) + 's',
+
         height:
           (15 + Math.random() * 20) + 'px'
       });
+
     }
 
     if (mode === 'thunder') add('thunder');
 
   } else if (mode === 'snow') {
+
     for (let i = 0; i < 28; i++) {
+
       const size = 2 + Math.random() * 4;
 
       add('snowflake', {
         left: Math.random() * 100 + '%',
+
         width: size + 'px',
         height: size + 'px',
+
         animationDuration:
           (5 + Math.random() * 6) + 's',
+
         animationDelay:
           (-Math.random() * 10) + 's'
       });
+
     }
 
   } else {
+
     if (mode === 'sun' || mode === 'partly') {
       add('sunlight');
     }
 
     if (mode === 'night' || mode === 'nightcloud') {
+
       add('moonlight');
 
       for (let i = 0; i < 15; i++) {
+
         add('star', {
           left: Math.random() * 100 + '%',
           top: Math.random() * 100 + '%',
+
           animationDelay:
             (-Math.random() * 5) + 's'
         });
+
       }
+
     }
 
     if (
       ['cloud', 'fog', 'partly', 'nightcloud']
         .includes(mode)
     ) {
+
       for (let i = 0; i < 3; i++) {
+
         add('cloudmist', {
           left: (i * 25 - 10) + '%',
           top: (i * 30 + 10) + '%',
+
           animationDelay: (-i * 4) + 's',
+
           opacity: mode === 'fog' ? '.16' : '.09'
         });
+
       }
+
     }
+
   }
+
 }
 
-/* Air quality */
+/* 미세먼지 등급 */
 
 function dustLevel(pm10, pm25) {
-  if (pm10 == null || pm25 == null) {
+
+  if (pm10 == null || pm25 == null)
     return ['정보 없음', '#8199b6'];
-  }
+
   if (pm10 > 150 || pm25 > 75)
     return ['매우 나쁨', '#e58b8b'];
+
   if (pm10 > 80 || pm25 > 35)
     return ['나쁨', '#dfc58b'];
+
   if (pm10 > 30 || pm25 > 15)
     return ['보통', '#9dbfa7'];
+
   return ['좋음', '#77b8e8'];
+
 }
+
+function rounded(value) {
+  return Number.isFinite(value)
+    ? Math.round(value)
+    : '--';
+}
+
+/* 실시간 날씨 데이터 */
 
 let loading = false;
 
 async function loadWeather() {
+
   if (loading) return;
+
   loading = true;
 
   $('status').textContent = '';
@@ -613,41 +936,51 @@ async function loadWeather() {
 
   const airURL =
     'https://air-quality-api.open-meteo.com/v1/air-quality?' +
-    base + '&current=pm10,pm2_5&timezone=auto';
+    base +
+    '&current=pm10,pm2_5&timezone=auto';
 
   try {
+
     const response = await fetch(weatherURL);
+
     if (!response.ok) throw new Error('Weather API');
 
     const data = await response.json();
+
     const c = data.current;
     const d = data.daily;
 
     $('temp').textContent =
-      Math.round(c.temperature_2m) + '°C';
+      rounded(c.temperature_2m) + '°C';
 
     $('condition').textContent =
       weatherName(c.weather_code);
 
     $('feels').textContent =
       'FEELS LIKE ' +
-      Math.round(c.apparent_temperature) + '°C';
+      rounded(c.apparent_temperature) + '°C';
 
     $('currentIcon').innerHTML =
       weatherIcon(c.weather_code, c.is_day === 0);
 
     setWeatherEffect(
-      c.weather_code, c.is_day === 1
+      c.weather_code,
+      c.is_day === 1
     );
 
     $('humidity').textContent =
-      c.relative_humidity_2m + '%';
+      rounded(c.relative_humidity_2m) + '%';
 
     $('wind').textContent =
-      c.wind_speed_10m.toFixed(1) + ' m/s';
+      Number.isFinite(c.wind_speed_10m)
+        ? c.wind_speed_10m.toFixed(1) + ' m/s'
+        : '-- m/s';
 
-    const hour = c.time.slice(0, 13) + ':00';
-    const hourIndex = data.hourly.time.indexOf(hour);
+    const hour =
+      c.time.slice(0, 13) + ':00';
+
+    const hourIndex =
+      data.hourly.time.indexOf(hour);
 
     const rain =
       data.hourly.precipitation_probability[hourIndex];
@@ -656,7 +989,9 @@ async function loadWeather() {
       rain == null ? '--%' : rain + '%';
 
     $('forecast').innerHTML = d.time.map((date, i) => {
+
       const day = i === 0 ? 'TODAY' :
+
         new Date(date + 'T12:00:00Z')
           .toLocaleDateString('en-US', {
             weekday: 'short',
@@ -665,27 +1000,43 @@ async function loadWeather() {
 
       return `
         <div>
+
           <div class="day-name">${day}</div>
-          <div class="day-icon">
-            ${weatherIcon(d.weather_code[i])}
+
+          <div class="day-row">
+
+            <div class="day-icon">
+              ${weatherIcon(d.weather_code[i])}
+            </div>
+
+            <div class="high">
+              ${rounded(d.temperature_2m_max[i])}°
+            </div>
+
+            <div class="low">
+              ${rounded(d.temperature_2m_min[i])}°
+            </div>
+
           </div>
-          <div class="high">
-            ${Math.round(d.temperature_2m_max[i])}°
-          </div>
-          <div class="low">
-            ${Math.round(d.temperature_2m_min[i])}°
-          </div>
-        </div>`;
+
+        </div>
+      `;
+
     }).join('');
 
   } catch (error) {
+
     $('status').textContent =
       '날씨 갱신 실패 · 자동 재시도 예정';
+
   }
 
   try {
+
     const response = await fetch(airURL);
-    if (!response.ok) throw new Error('Air quality API');
+
+    if (!response.ok)
+      throw new Error('Air quality API');
 
     const data = await response.json();
 
@@ -699,23 +1050,36 @@ async function loadWeather() {
     $('dustIcon').style.color = color;
 
   } catch (error) {
+
     $('dust').textContent = '정보 없음';
     $('dust').style.color = '#8199b6';
     $('dustIcon').style.color = '#8199b6';
+
+  } finally {
+
+    loading = false;
+
   }
 
-  loading = false;
 }
+
+/* 15분마다 자동 갱신 */
 
 loadWeather();
 
 setInterval(() => {
+
   if (!document.hidden) loadWeather();
+
 }, 15 * 60 * 1000);
 
 document.addEventListener('visibilitychange', () => {
+
   if (!document.hidden) loadWeather();
+
 });
+
 </script>
+
 </body>
 </html>
