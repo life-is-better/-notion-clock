@@ -32,6 +32,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 body {
   margin: 0;
@@ -243,10 +244,24 @@ button:disabled {
 </head>
 
 <body>
-<main>
+
+<div id="auth" style="padding:8px" hidden>
+  <input id="access"
+    type="password"
+    autocomplete="off"
+    placeholder="API Access Key"
+    style="background:#242424;color:#dedede;border:1px solid #353535;padding:8px;max-width:100%">
+  <button id="connect">CONNECT</button>
+</div>
+
+<div id="state" role="status"
+  style="font-size:11px;color:#999;padding:4px">
+</div>
+
+<main hidden>
 
 <div class="preview">
-DESIGN PREVIEW · 데이터 연동 전
+연결 대기 중
 </div>
 
 <!-- 1. MONTHLY SUMMARY -->
@@ -261,31 +276,31 @@ DESIGN PREVIEW · 데이터 연동 전
     <div class="card full">
       <div class="label">TOTAL BALANCE</div>
       <div class="desc">현재 총 자금</div>
-      <div class="amount">₩3,250,000</div>
+      <div class="amount">—</div>
     </div>
 
     <div class="card">
       <div class="label">INCOME</div>
       <div class="desc">이번 달 수입 (용돈)</div>
-      <div class="amount green">₩1,500,000</div>
+      <div class="amount green">—</div>
     </div>
 
     <div class="card">
       <div class="label">EXPENSE</div>
       <div class="desc">이번 달 지출</div>
-      <div class="amount red">₩450,000</div>
+      <div class="amount red">—</div>
     </div>
 
     <div class="card">
       <div class="label">FIXED EXPENSE</div>
       <div class="desc">이번 달 고정지출</div>
-      <div class="amount">₩200,000</div>
+      <div class="amount">—</div>
     </div>
 
     <div class="card">
       <div class="label">AVAILABLE BALANCE</div>
       <div class="desc">이번 달 사용 가능 금액</div>
-      <div class="amount blue">₩550,000</div>
+      <div class="amount blue">—</div>
     </div>
   </div>
 </section>
@@ -301,7 +316,7 @@ DESIGN PREVIEW · 데이터 연동 전
   <div class="card">
     <div class="label">TOTAL EXPENSE</div>
     <div class="desc">이번 달 총 지출</div>
-    <div class="amount red">₩450,000</div>
+    <div class="amount red">—</div>
   </div>
 
   <table>
@@ -311,11 +326,13 @@ DESIGN PREVIEW · 데이터 연동 전
         <th>EXPENSE</th>
       </tr>
     </thead>
+
     <tbody id="categoryRows"></tbody>
+
     <tfoot>
       <tr class="total">
         <td>TOTAL</td>
-        <td>₩450,000</td>
+        <td>—</td>
       </tr>
     </tfoot>
   </table>
@@ -331,37 +348,49 @@ DESIGN PREVIEW · 데이터 연동 전
 <section id="transactions">
   <header>
     <h2>TRANSACTIONS</h2>
+
     <div class="controls">
       <button id="dayBtn" class="active"
         onclick="setMode('day')">DAY</button>
+
       <button id="monthBtn"
         onclick="setMode('month')">MONTH</button>
     </div>
   </header>
 
   <div class="date-nav">
-    <button id="prev" onclick="moveDay(-1)">&#10094;</button>
+    <button id="prev"
+      onclick="moveDay(-1)">&#10094;</button>
+
     <span id="selectedDate"></span>
-    <button id="next" onclick="moveDay(1)">&#10095;</button>
+
+    <button id="next"
+      onclick="moveDay(1)">&#10095;</button>
   </div>
 
   <div class="grid">
     <div class="card">
-      <div class="label" id="incomeLabel">DAILY INCOME</div>
-      <div class="amount green" id="incomeAmount">₩0</div>
+      <div class="label" id="incomeLabel">
+        DAILY INCOME
+      </div>
+      <div class="amount green" id="incomeAmount">—</div>
     </div>
 
     <div class="card">
-      <div class="label" id="expenseLabel">DAILY EXPENSE</div>
-      <div class="amount red" id="expenseAmount">₩0</div>
+      <div class="label" id="expenseLabel">
+        DAILY EXPENSE
+      </div>
+      <div class="amount red" id="expenseAmount">—</div>
     </div>
   </div>
 
   <div class="filters">
     <button class="active" data-filter="all"
       onclick="setFilter('all')">ALL</button>
+
     <button data-filter="income"
       onclick="setFilter('income')">INCOME</button>
+
     <button data-filter="expense"
       onclick="setFilter('expense')">EXPENSE</button>
   </div>
@@ -374,7 +403,9 @@ DESIGN PREVIEW · 데이터 연동 전
   <div class="pagination">
     <button id="prevPage"
       onclick="movePage(-1)">&#10094;</button>
+
     <span id="pageInfo">1 / 1</span>
+
     <button id="nextPage"
       onclick="movePage(1)">&#10095;</button>
   </div>
@@ -397,19 +428,19 @@ DESIGN PREVIEW · 데이터 연동 전
     <div class="card full">
       <div class="label">TOTAL SAVINGS</div>
       <div class="desc">현재 총 저축 금액</div>
-      <div class="amount">₩2,400,000</div>
+      <div class="amount">—</div>
     </div>
 
     <div class="card">
       <div class="label">MONTHLY SAVINGS</div>
       <div class="desc">이번 달 저축</div>
-      <div class="amount green">₩300,000</div>
+      <div class="amount green">—</div>
     </div>
 
     <div class="card">
       <div class="label">MONTHLY GOAL</div>
       <div class="desc">이번 달 저축 목표</div>
-      <div class="amount blue">₩500,000</div>
+      <div class="amount blue">—</div>
     </div>
   </div>
 </section>
@@ -417,6 +448,7 @@ DESIGN PREVIEW · 데이터 연동 전
 </main>
 
 <script>
+
 const won = n => "₩" + n.toLocaleString("ko-KR");
 
 function koreaDate() {
@@ -428,8 +460,8 @@ function koreaDate() {
   }).format(new Date());
 }
 
-const today = koreaDate();
-const currentMonth = today.slice(0,7);
+let today = koreaDate();
+let currentMonth = today.slice(0,7);
 
 let selected = today;
 let mode = "day";
@@ -442,45 +474,31 @@ document.querySelectorAll(".month").forEach(el => {
   el.textContent = currentMonth.replace("-"," / ");
 });
 
-const categories = [
-  ["식비",120000,"#D5A09D"],
-  ["교통비",30000,"#8CA9CB"],
-  ["운동",20000,"#8EB9A2"],
-  ["공부",10000,"#A69AC7"],
-  ["고정지출",200000,"#999999"],
-  ["여가",50000,"#C99CB6"],
-  ["생활용품",10000,"#C7B58B"],
-  ["의류",5000,"#AD9686"],
-  ["기타",5000,"#777777"]
-];
+const colors = {
+  "식비":"#D5A09D",
+  "교통비":"#8CA9CB",
+  "운동":"#8EB9A2",
+  "공부":"#A69AC7",
+  "고정지출":"#999999",
+  "여가":"#C99CB6",
+  "생활용품":"#C7B58B",
+  "의류":"#AD9686",
+  "기타":"#777777"
+};
 
-document.getElementById("categoryRows").innerHTML =
-  categories.map(([name,amount,color]) =>
-    `<tr>
-      <td>
-        <span class="category"
-          style="border-color:${color}">${name}</span>
-      </td>
-      <td>${won(amount)}</td>
-    </tr>`
-  ).join("");
+let transactions = [];
 
-// 디자인 확인용 가상 데이터
-
-const transactions = [
-  [today,"커피","식비",2000,"expense"],
-  [today,"점심 식사","식비",8000,"expense"],
-  [currentMonth+"-01","용돈","기타",1500000,"income"],
-  [currentMonth+"-01","식비","식비",110000,"expense"],
-  [currentMonth+"-01","교통비","교통비",30000,"expense"],
-  [currentMonth+"-01","운동","운동",20000,"expense"],
-  [currentMonth+"-01","공부","공부",10000,"expense"],
-  [currentMonth+"-01","고정지출","고정지출",200000,"expense"],
-  [currentMonth+"-01","여가","여가",50000,"expense"],
-  [currentMonth+"-01","생활용품","생활용품",10000,"expense"],
-  [currentMonth+"-01","의류","의류",5000,"expense"],
-  [currentMonth+"-01","기타","기타",5000,"expense"]
-];
+const safe = value =>
+  String(value ?? "").replace(
+    /[&<>"']/g,
+    c => ({
+      "&":"&amp;",
+      "<":"&lt;",
+      ">":"&gt;",
+      '"':"&quot;",
+      "'":"&#39;"
+    }[c])
+  );
 
 function setMode(value) {
   mode = value;
@@ -523,16 +541,21 @@ function render() {
     daily ? "visible" : "hidden";
 
   document.getElementById("selectedDate").textContent =
-    (daily ? selected : currentMonth).replaceAll("-"," / ");
+    (daily ? selected : currentMonth)
+      .replaceAll("-"," / ");
 
   const period = transactions.filter(t =>
     daily ? t[0] === selected :
     t[0].startsWith(currentMonth)
   );
 
-  const sum = type => period
-    .filter(t => t[4] === type)
-    .reduce((a,t) => a+t[3],0);
+  const sum = type => period.reduce(
+    (a,t) => a + (
+      t[4] === type ? t[3] :
+      type === "expense" && t[4] === "refund"
+        ? -t[3] : 0
+    ),0
+  );
 
   document.getElementById("incomeLabel").textContent =
     daily ? "DAILY INCOME" : "MONTHLY INCOME";
@@ -547,14 +570,20 @@ function render() {
     won(sum("expense"));
 
   document.querySelectorAll("[data-filter]").forEach(b =>
-    b.classList.toggle("active",b.dataset.filter === filter)
+    b.classList.toggle(
+      "active",b.dataset.filter === filter
+    )
   );
 
   const rows = period.filter(t =>
-    filter === "all" || t[4] === filter
+    filter === "all" ||
+    t[4] === filter ||
+    (filter === "expense" && t[4] === "refund")
   ).sort((a,b) => b[0].localeCompare(a[0]));
 
-  const totalPages = Math.max(1,Math.ceil(rows.length/pageSize));
+  const totalPages = Math.max(
+    1,Math.ceil(rows.length/pageSize)
+  );
 
   page = Math.max(1,Math.min(page,totalPages));
 
@@ -563,7 +592,8 @@ function render() {
   );
 
   document.getElementById("transactionHead").innerHTML =
-    `<tr>${daily?"":"<th>DATE</th>"}
+    `<tr>
+      ${daily?"":"<th>DATE</th>"}
       <th>DESCRIPTION</th>
       <th>CATEGORY</th>
       <th>AMOUNT</th>
@@ -573,10 +603,10 @@ function render() {
     visibleRows.length ? visibleRows.map(t =>
       `<tr>
         ${daily?"":`<td>${t[0].slice(5).replace("-",".")}</td>`}
-        <td>${t[1]}</td>
-        <td>${t[2]}</td>
-        <td class="${t[4]==="income"?"green":"red"}">
-          ${t[4]==="income"?"+":"−"}${won(t[3])}
+        <td>${safe(t[1])}</td>
+        <td>${safe(t[2])}</td>
+        <td class="${t[4]!=="expense"?"green":"red"}">
+          ${t[4]!=="expense"?"+":"−"}${won(t[3])}
         </td>
       </tr>`
     ).join("") :
@@ -592,21 +622,264 @@ function render() {
   document.getElementById("pageInfo").textContent =
     page+" / "+totalPages;
 
-  document.getElementById("prevPage").disabled = page<=1;
-  document.getElementById("nextPage").disabled = page>=totalPages;
+  document.getElementById("prevPage").disabled =
+    page<=1;
+
+  document.getElementById("nextPage").disabled =
+    page>=totalPages;
 }
 
-render();
-
 window.addEventListener("hashchange", () => {
-  const allowed = ["summary","budget","transactions","savings"];
+  const allowed = [
+    "summary","budget","transactions","savings"
+  ];
+
   const hash = location.hash.slice(1);
-  const query = new URLSearchParams(location.search).get("view");
+  const query = new URLSearchParams(
+    location.search
+  ).get("view");
 
   document.documentElement.dataset.view =
     allowed.includes(query) ? query :
     allowed.includes(hash) ? hash : "all";
 });
+
+/* Cloudflare API 연동 */
+
+const API =
+  "https://life-is-better-api.p01034976693.workers.dev/budget";
+
+const KEY = "life_is_better_session";
+
+const main = document.querySelector("main");
+const auth = document.getElementById("auth");
+const state = document.getElementById("state");
+
+let epoch = 0;
+let busy = false;
+
+function stored() {
+  try {
+    return sessionStorage.getItem(KEY);
+  } catch {
+    return null;
+  }
+}
+
+function locked(message) {
+  epoch++;
+  busy = false;
+  main.hidden = true;
+  transactions = [];
+
+  document.querySelectorAll(".amount").forEach(
+    e => e.textContent = "—"
+  );
+
+  document.getElementById("categoryRows")
+    .replaceChildren();
+
+  document.getElementById("transactionRows")
+    .replaceChildren();
+
+  document.querySelector(
+    "#budget tfoot td:last-child"
+  ).textContent = "—";
+
+  auth.hidden = false;
+  state.textContent = message;
+}
+
+function apply(data) {
+  if (
+    !data.summary ||
+    !data.savings ||
+    !Array.isArray(data.categories) ||
+    !Array.isArray(data.transactions)
+  ) {
+    throw Error("Invalid data");
+  }
+
+  if (selected === today) {
+    selected = data.today;
+  }
+
+  today = data.today;
+  currentMonth = data.month;
+
+  document.querySelectorAll(".month").forEach(
+    e => e.textContent =
+      currentMonth.replace("-"," / ")
+  );
+
+  const set = (selector, values) =>
+    document.querySelectorAll(selector).forEach(
+      (e,i) => e.textContent =
+        values[i] == null ? "—" : won(values[i])
+    );
+
+  const b = data.summary;
+  const v = data.savings;
+
+  set("#summary .amount", [
+    data.initialized ? b.totalBalance : null,
+    b.income,
+    b.expense,
+    b.fixedExpense,
+    b.availableBalance
+  ]);
+
+  set("#budget .amount", [
+    b.expense
+  ]);
+
+  set("#budget tfoot td:last-child", [
+    b.expense
+  ]);
+
+  set("#savings .amount", [
+    data.initialized ? v.totalSavings : null,
+    v.monthlySavings,
+    v.monthlyGoal
+  ]);
+
+  document.getElementById("categoryRows").innerHTML =
+    data.categories.map(c =>
+      `<tr>
+        <td>
+          <span class="category"
+            style="border-color:${colors[c.category] || '#777777'}">
+            ${safe(c.category)}
+          </span>
+        </td>
+        <td>${won(c.expense)}</td>
+      </tr>`
+    ).join("");
+
+  transactions = data.transactions
+    .filter(t =>
+      /^\d{4}-\d{2}-\d{2}$/.test(t.date) &&
+      ["INCOME","EXPENSE","REFUND"].includes(t.type)
+    )
+    .map(t => [
+      t.date,
+      t.description,
+      t.category,
+      t.amount,
+      t.type.toLowerCase()
+    ]);
+
+  render();
+
+  document.querySelector(".preview").textContent =
+    data.initialized
+      ? "LIVE · 60초 자동 갱신"
+      : "초기 자금 미등록 · 일부 금액 미확정";
+
+  main.hidden = false;
+  auth.hidden = true;
+  state.textContent = "";
+}
+
+async function refresh(
+  key = stored(),
+  manual = false
+) {
+  if (!key) {
+    locked("인증 필요");
+    return;
+  }
+
+  if (busy && !manual) return;
+
+  const id = ++epoch;
+  busy = true;
+
+  try {
+    const response = await fetch(API, {
+      headers: {
+        Authorization: "Bearer " + key
+      },
+      cache: "no-store"
+    });
+
+    if (id !== epoch) return;
+
+    if (response.status === 401) {
+      try {
+        sessionStorage.removeItem(KEY);
+      } catch {}
+
+      locked("인증 실패 · 다시 입력해 주세요");
+      return;
+    }
+
+    if (!response.ok) {
+      throw Error("HTTP " + response.status);
+    }
+
+    const payload = await response.json();
+
+    if (id !== epoch) return;
+
+    if (payload.status !== "success") {
+      throw Error("API error");
+    }
+
+    apply(payload.data);
+
+    if (manual) {
+      try {
+        sessionStorage.setItem(KEY,key);
+      } catch {
+        locked("세션 저장 불가");
+      }
+    }
+
+  } catch {
+    if (id === epoch) {
+      locked("연결 실패 · 다시 시도해 주세요");
+    }
+
+  } finally {
+    if (id === epoch) {
+      busy = false;
+    }
+  }
+}
+
+document.getElementById("connect").onclick = () => {
+  const input = document.getElementById("access");
+  const key = input.value.trim();
+
+  input.value = "";
+
+  refresh(key,true);
+};
+
+window.addEventListener("storage", e => {
+  if (e.key === KEY || e.key === null) {
+    locked("인증 상태 변경");
+    refresh();
+  }
+});
+
+/* 60초 자동 갱신 */
+
+setInterval(() => {
+  if (!document.hidden && stored()) {
+    refresh();
+  }
+},60000);
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) {
+    refresh();
+  }
+});
+
+refresh();
+
 </script>
 
 </body>
