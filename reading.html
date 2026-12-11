@@ -1,0 +1,838 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>READING</title>
+
+<script>
+(function () {
+  const allowed = ["current","summary","books","log"];
+  const query = new URLSearchParams(location.search).get("view");
+  const hash = location.hash.slice(1);
+
+  document.documentElement.dataset.view =
+    allowed.includes(query) ? query :
+    allowed.includes(hash) ? hash : "all";
+})();
+</script>
+
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #191919;
+  --card: #242424;
+  --border: #353535;
+  --blue: #8CA9CB;
+  --green: #8EB9A2;
+  --text: #DEDEDE;
+  --muted: #999999;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, "Malgun Gothic", sans-serif;
+  font-size: 14px;
+}
+
+main {
+  width: 100%;
+  margin: auto;
+}
+
+html[data-view="current"] section:not(#current),
+html[data-view="summary"] section:not(#summary),
+html[data-view="books"] section:not(#books),
+html[data-view="log"] section:not(#log) {
+  display: none !important;
+}
+
+html:not([data-view="all"]) section {
+  margin-bottom: 0;
+}
+
+section {
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--blue);
+  padding-bottom: 12px;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--blue);
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+}
+
+h2 {
+  margin: 0;
+  font-size: 16px;
+  letter-spacing: 1.4px;
+}
+
+.month {
+  color: var(--blue);
+  font-size: 13px;
+}
+
+.preview {
+  color: var(--muted);
+  font-size: 10px;
+  text-align: right;
+  margin-bottom: 10px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 8px;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 14px;
+  min-width: 0;
+}
+
+.label {
+  font-size: 11px;
+  letter-spacing: 1.2px;
+  color: var(--muted);
+}
+
+.desc {
+  font-size: 12px;
+  color: #B5B5B5;
+  margin-top: 6px;
+}
+
+.value {
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--blue);
+  margin-top: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.current-book {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 18px;
+}
+
+.cover {
+  width: 120px;
+  aspect-ratio: 2 / 3;
+  flex-shrink: 0;
+  background: #303030;
+  border: 1px solid #454545;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 12px;
+  color: var(--blue);
+}
+
+.cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.cover-title {
+  font-size: 16px;
+  line-height: 1.6;
+  font-weight: bold;
+}
+
+.cover-author {
+  font-size: 10px;
+  margin-top: 12px;
+  color: var(--muted);
+}
+
+.book-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.book-title {
+  font-size: 22px;
+  font-weight: 600;
+  margin: 10px 0 7px;
+}
+
+.author {
+  color: #B5B5B5;
+  font-size: 13px;
+}
+
+.start {
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 12px;
+  letter-spacing: 1px;
+}
+
+.line {
+  height: 1px;
+  background: var(--border);
+  margin: 16px 0;
+}
+
+.page-number {
+  font-size: 34px;
+  color: var(--blue);
+  font-weight: 600;
+  margin-top: 7px;
+}
+
+.page-total {
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: normal;
+}
+
+.stat-icon {
+  float: right;
+  width: 19px;
+  height: 19px;
+  color: var(--blue);
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 10px 12px;
+  margin-bottom: 12px;
+}
+
+.search svg {
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.search input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+}
+
+.search:focus-within {
+  border-color: var(--blue);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+button {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  padding: 7px 11px;
+  font-size: 11px;
+  border-radius: 0;
+  cursor: pointer;
+}
+
+button:hover, button.active {
+  background: #27303A;
+  border-color: var(--blue);
+  color: var(--blue);
+}
+
+button:disabled {
+  opacity: .35;
+  cursor: default;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  table-layout: fixed;
+}
+
+th, td {
+  padding: 12px 8px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+
+th {
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: .7px;
+}
+
+th:last-child, td:last-child {
+  text-align: right;
+}
+
+.status {
+  font-size: 10px;
+  letter-spacing: .4px;
+}
+
+.reading { color: var(--blue); }
+.completed { color: var(--green); }
+.to-read { color: var(--muted); }
+
+.count {
+  color: var(--blue);
+  font-size: 12px;
+}
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 12px;
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: var(--muted);
+}
+
+.total {
+  font-weight: bold;
+}
+
+.total-pages {
+  color: var(--blue);
+}
+
+.empty {
+  text-align: center !important;
+  padding: 24px 8px;
+  color: var(--muted);
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 12px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+@media(max-width:480px) {
+  body { padding: 5px; }
+  h2 { font-size: 13px; }
+  .card { padding: 10px; }
+  .current-book { padding: 12px; gap: 12px; }
+  .cover { width: 88px; }
+  .cover-title { font-size: 12px; }
+  .book-title { font-size: 17px; }
+  .page-number { font-size: 28px; }
+  .value { font-size: 24px; }
+  th, td { padding: 10px 4px; font-size: 11px; }
+  th { font-size: 9px; }
+  .status { font-size: 9px; }
+  button { padding: 6px 8px; font-size: 10px; }
+}
+</style>
+</head>
+
+<body>
+<main>
+
+<div class="preview">
+DESIGN PREVIEW · 데이터 연동 전
+</div>
+
+<!-- 1. CURRENTLY READING -->
+
+<section id="current">
+  <header>
+    <h2>CURRENTLY READING</h2>
+  </header>
+
+  <div class="current-book">
+
+    <div class="cover" id="bookCover">
+      <div class="cover-title">
+        아주 작은<br>습관의 힘
+      </div>
+      <div class="cover-author">JAMES CLEAR</div>
+    </div>
+
+    <div class="book-info">
+      <div class="label">NOW READING</div>
+      <div class="book-title">아주 작은 습관의 힘</div>
+      <div class="author">제임스 클리어</div>
+      <div class="start">START 2026.12.08</div>
+
+      <div class="line"></div>
+
+      <div class="label">READING PAGE</div>
+      <div class="page-number">
+        120 <span class="page-total">/ 360p</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- 2. READING SUMMARY -->
+
+<section id="summary">
+  <header>
+    <h2>READING SUMMARY</h2>
+    <span class="month"></span>
+  </header>
+
+  <div class="grid">
+
+    <div class="card">
+      <svg class="stat-icon" viewBox="0 0 24 24"
+        fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M4 3h14a2 2 0 0 1 2 2v16H6a2 2 0 0 1-2-2z"/>
+        <path d="M4 17h16M8 7h8M8 11h5"/>
+      </svg>
+      <div class="label">MONTHLY BOOKS</div>
+      <div class="desc">이번 달 완독</div>
+      <div class="value">2권</div>
+    </div>
+
+    <div class="card">
+      <svg class="stat-icon" viewBox="0 0 24 24"
+        fill="none" stroke="currentColor" stroke-width="1.5">
+        <rect x="3" y="5" width="18" height="16"/>
+        <path d="M7 2v6M17 2v6M3 10h18"/>
+      </svg>
+      <div class="label">YEARLY BOOKS</div>
+      <div class="desc">올해 완독</div>
+      <div class="value">15권</div>
+    </div>
+
+    <div class="card">
+      <svg class="stat-icon" viewBox="0 0 24 24"
+        fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M5 3h10l4 4v14H5z"/>
+        <path d="M15 3v5h4M8 12h8M8 16h8"/>
+      </svg>
+      <div class="label">TODAY PAGES</div>
+      <div class="desc">오늘 읽은 분량</div>
+      <div class="value">30p</div>
+    </div>
+
+    <div class="card">
+      <svg class="stat-icon" viewBox="0 0 24 24"
+        fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="12" cy="12" r="9"/>
+        <circle cx="12" cy="12" r="5"/>
+        <circle cx="12" cy="12" r="1"/>
+      </svg>
+      <div class="label">MONTHLY GOAL</div>
+      <div class="desc">이번 달 독서 목표</div>
+      <div class="value">3권</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- 3. BOOK LIST -->
+
+<section id="books">
+  <header>
+    <h2>BOOK LIST</h2>
+    <span class="count" id="bookTotal">5 BOOKS</span>
+  </header>
+
+  <div class="search">
+    <svg viewBox="0 0 24 24" fill="none"
+      stroke="currentColor" stroke-width="1.5">
+      <circle cx="10" cy="10" r="6"/>
+      <path d="m15 15 6 6"/>
+    </svg>
+
+    <input
+      id="bookSearch"
+      type="text"
+      placeholder="책 제목 또는 저자 검색"
+      oninput="searchBooks()"
+    >
+  </div>
+
+  <div class="filters">
+    <button class="active" data-status="ALL"
+      onclick="setStatus('ALL')">ALL</button>
+
+    <button data-status="READING"
+      onclick="setStatus('READING')">READING</button>
+
+    <button data-status="TO READ"
+      onclick="setStatus('TO READ')">TO READ</button>
+
+    <button data-status="COMPLETED"
+      onclick="setStatus('COMPLETED')">COMPLETED</button>
+  </div>
+
+  <table>
+    <colgroup>
+      <col style="width:34%">
+      <col style="width:24%">
+      <col style="width:20%">
+      <col style="width:22%">
+    </colgroup>
+    <thead>
+      <tr>
+        <th>TITLE</th>
+        <th>AUTHOR</th>
+        <th>STATUS</th>
+        <th>FINISHED DATE</th>
+      </tr>
+    </thead>
+    <tbody id="bookRows"></tbody>
+  </table>
+
+  <div class="pagination">
+    <button id="bookPrev"
+      onclick="moveBookPage(-1)">&#10094;</button>
+    <span id="bookPageInfo">1 / 1</span>
+    <button id="bookNext"
+      onclick="moveBookPage(1)">&#10095;</button>
+  </div>
+
+  <div class="footer">
+    <span id="bookCount">5 BOOKS</span>
+  </div>
+</section>
+
+<!-- 4. READING LOG -->
+
+<section id="log">
+  <header>
+    <h2>READING LOG</h2>
+    <span class="month"></span>
+  </header>
+
+  <table>
+    <colgroup>
+      <col style="width:20%">
+      <col style="width:60%">
+      <col style="width:20%">
+    </colgroup>
+    <thead>
+      <tr>
+        <th>DATE</th>
+        <th>BOOK</th>
+        <th>PAGES</th>
+      </tr>
+    </thead>
+    <tbody id="logRows"></tbody>
+    <tfoot>
+      <tr class="total">
+        <td colspan="2">TOTAL</td>
+        <td class="total-pages" id="logTotal">120p</td>
+      </tr>
+    </tfoot>
+  </table>
+
+  <div class="pagination">
+    <button id="logPrev"
+      onclick="moveLogPage(-1)">&#10094;</button>
+    <span id="logPageInfo">1 / 1</span>
+    <button id="logNext"
+      onclick="moveLogPage(1)">&#10095;</button>
+  </div>
+
+  <div class="footer">
+    <span id="logCount">4 RECORDS</span>
+    <span>UNIT : PAGES</span>
+  </div>
+</section>
+
+</main>
+
+<script>
+
+// 한국 시간 기준 날짜
+
+const today = new Intl.DateTimeFormat("sv-SE", {
+  timeZone: "Asia/Seoul",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit"
+}).format(new Date());
+
+const currentMonth = today.slice(0,7);
+
+document.querySelectorAll(".month").forEach(el => {
+  el.textContent = currentMonth.replace("-"," / ");
+});
+
+// 디자인 확인용 가상 데이터
+
+const books = [
+  {
+    title: "아주 작은 습관의 힘",
+    author: "제임스 클리어",
+    status: "READING",
+    finished: ""
+  },
+  {
+    title: "돈의 심리학",
+    author: "모건 하우절",
+    status: "TO READ",
+    finished: ""
+  },
+  {
+    title: "몰입",
+    author: "황농문",
+    status: "TO READ",
+    finished: ""
+  },
+  {
+    title: "역행자",
+    author: "자청",
+    status: "COMPLETED",
+    finished: "2026.12.07"
+  },
+  {
+    title: "데미안",
+    author: "헤르만 헤세",
+    status: "COMPLETED",
+    finished: "2026.12.03"
+  }
+];
+
+const logs = [
+  ["2026-12-11","아주 작은 습관의 힘",30],
+  ["2026-12-10","아주 작은 습관의 힘",25],
+  ["2026-12-09","아주 작은 습관의 힘",35],
+  ["2026-12-08","아주 작은 습관의 힘",30]
+];
+
+let statusFilter = "ALL";
+let bookPage = 1;
+let logPage = 1;
+
+const pageSize = 5;
+
+// 텍스트 안전 처리
+
+function safe(value) {
+  return String(value).replace(/[&<>"']/g, c => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[c]);
+}
+
+// 책 검색 및 상태 필터
+
+function setStatus(status) {
+  statusFilter = status;
+  bookPage = 1;
+  renderBooks();
+}
+
+function searchBooks() {
+  bookPage = 1;
+  renderBooks();
+}
+
+function moveBookPage(n) {
+  bookPage += n;
+  renderBooks();
+}
+
+function renderBooks() {
+  const keyword = document
+    .getElementById("bookSearch")
+    .value.trim().toLowerCase();
+
+  const filtered = books.filter(book => {
+    const matchesStatus =
+      statusFilter === "ALL" ||
+      book.status === statusFilter;
+
+    const matchesKeyword =
+      book.title.toLowerCase().includes(keyword) ||
+      book.author.toLowerCase().includes(keyword);
+
+    return matchesStatus && matchesKeyword;
+  });
+
+  const order = {
+    "READING": 0,
+    "TO READ": 1,
+    "COMPLETED": 2
+  };
+
+  filtered.sort((a,b) =>
+    order[a.status] - order[b.status] ||
+    b.finished.localeCompare(a.finished)
+  );
+
+  const totalPages = Math.max(
+    1, Math.ceil(filtered.length/pageSize)
+  );
+
+  bookPage = Math.max(
+    1, Math.min(bookPage,totalPages)
+  );
+
+  const visible = filtered.slice(
+    (bookPage-1)*pageSize,
+    bookPage*pageSize
+  );
+
+  document.querySelectorAll("[data-status]")
+    .forEach(button => {
+      button.classList.toggle(
+        "active",
+        button.dataset.status === statusFilter
+      );
+    });
+
+  document.getElementById("bookRows").innerHTML =
+    visible.length ? visible.map(book => {
+
+      const color =
+        book.status === "READING" ? "reading" :
+        book.status === "COMPLETED" ? "completed" :
+        "to-read";
+
+      return `<tr>
+        <td>${safe(book.title)}</td>
+        <td>${safe(book.author)}</td>
+        <td class="status ${color}">
+          ${safe(book.status)}
+        </td>
+        <td>${safe(book.finished || "—")}</td>
+      </tr>`;
+
+    }).join("") :
+    `<tr>
+      <td colspan="4" class="empty">
+        해당하는 책이 없습니다.
+      </td>
+    </tr>`;
+
+  document.getElementById("bookTotal").textContent =
+    books.length+" BOOKS";
+
+  document.getElementById("bookCount").textContent =
+    filtered.length+" BOOKS";
+
+  document.getElementById("bookPageInfo").textContent =
+    bookPage+" / "+totalPages;
+
+  document.getElementById("bookPrev").disabled =
+    bookPage<=1;
+
+  document.getElementById("bookNext").disabled =
+    bookPage>=totalPages;
+}
+
+// 독서 기록
+
+function moveLogPage(n) {
+  logPage += n;
+  renderLogs();
+}
+
+function renderLogs() {
+
+  const filtered = logs
+    .filter(log => log[0].startsWith(currentMonth))
+    .sort((a,b) => b[0].localeCompare(a[0]));
+
+  const totalPages = Math.max(
+    1,Math.ceil(filtered.length/pageSize)
+  );
+
+  logPage = Math.max(
+    1,Math.min(logPage,totalPages)
+  );
+
+  const visible = filtered.slice(
+    (logPage-1)*pageSize,
+    logPage*pageSize
+  );
+
+  document.getElementById("logRows").innerHTML =
+    visible.length ? visible.map(log =>
+      `<tr>
+        <td>${safe(log[0].slice(5).replace("-","."))}</td>
+        <td>${safe(log[1])}</td>
+        <td>${log[2]}p</td>
+      </tr>`
+    ).join("") :
+    `<tr>
+      <td colspan="3" class="empty">
+        이번 달 독서 기록이 없습니다.
+      </td>
+    </tr>`;
+
+  const total = filtered.reduce(
+    (sum,log) => sum+log[2],0
+  );
+
+  document.getElementById("logTotal").textContent =
+    total.toLocaleString("ko-KR")+"p";
+
+  document.getElementById("logCount").textContent =
+    filtered.length+" RECORDS";
+
+  document.getElementById("logPageInfo").textContent =
+    logPage+" / "+totalPages;
+
+  document.getElementById("logPrev").disabled =
+    logPage<=1;
+
+  document.getElementById("logNext").disabled =
+    logPage>=totalPages;
+}
+
+renderBooks();
+renderLogs();
+
+// 개별 위젯 주소 인식
+
+window.addEventListener("hashchange", () => {
+  const allowed = ["current","summary","books","log"];
+  const hash = location.hash.slice(1);
+  const query = new URLSearchParams(location.search).get("view");
+
+  document.documentElement.dataset.view =
+    allowed.includes(query) ? query :
+    allowed.includes(hash) ? hash : "all";
+});
+
+</script>
+</body>
+</html>
