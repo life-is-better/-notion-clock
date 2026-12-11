@@ -31,6 +31,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 body {
   margin: 0;
@@ -146,6 +147,7 @@ h2 {
   text-align: center;
   padding: 12px;
   color: var(--blue);
+  overflow: hidden;
 }
 
 .cover img {
@@ -158,6 +160,7 @@ h2 {
   font-size: 16px;
   line-height: 1.6;
   font-weight: bold;
+  overflow-wrap: anywhere;
 }
 
 .cover-author {
@@ -175,6 +178,7 @@ h2 {
   font-size: 22px;
   font-weight: 600;
   margin: 10px 0 7px;
+  overflow-wrap: anywhere;
 }
 
 .author {
@@ -344,6 +348,24 @@ th:last-child, td:last-child {
   color: var(--muted);
 }
 
+#auth {
+  padding: 8px;
+}
+
+#access {
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 8px;
+  max-width: 100%;
+}
+
+#state {
+  font-size: 11px;
+  color: var(--muted);
+  padding: 4px;
+}
+
 @media(max-width:480px) {
   body { padding: 5px; }
   h2 { font-size: 13px; }
@@ -363,10 +385,22 @@ th:last-child, td:last-child {
 </head>
 
 <body>
-<main>
+
+<div id="auth" hidden>
+  <input id="access"
+    type="password"
+    autocomplete="off"
+    placeholder="API Access Key">
+
+  <button id="connect">CONNECT</button>
+</div>
+
+<div id="state" role="status"></div>
+
+<main hidden>
 
 <div class="preview">
-DESIGN PREVIEW · 데이터 연동 전
+연결 대기 중
 </div>
 
 <!-- 1. CURRENTLY READING -->
@@ -376,26 +410,34 @@ DESIGN PREVIEW · 데이터 연동 전
     <h2>CURRENTLY READING</h2>
   </header>
 
-  <div class="current-book">
+  <div class="current-book" id="currentBook">
 
     <div class="cover" id="bookCover">
-      <div class="cover-title">
-        아주 작은<br>습관의 힘
-      </div>
-      <div class="cover-author">JAMES CLEAR</div>
+      <div class="cover-title">NO BOOK</div>
     </div>
 
     <div class="book-info">
       <div class="label">NOW READING</div>
-      <div class="book-title">아주 작은 습관의 힘</div>
-      <div class="author">제임스 클리어</div>
-      <div class="start">START 2026.12.08</div>
+
+      <div class="book-title" id="currentTitle">
+        읽고 있는 책 없음
+      </div>
+
+      <div class="author" id="currentAuthor">—</div>
+
+      <div class="start" id="currentStart">
+        START —
+      </div>
 
       <div class="line"></div>
 
       <div class="label">READING PAGE</div>
+
       <div class="page-number">
-        120 <span class="page-total">/ 360p</span>
+        <span id="currentPage">—</span>
+        <span class="page-total" id="totalPages">
+          / —p
+        </span>
       </div>
     </div>
 
@@ -418,9 +460,10 @@ DESIGN PREVIEW · 데이터 연동 전
         <path d="M4 3h14a2 2 0 0 1 2 2v16H6a2 2 0 0 1-2-2z"/>
         <path d="M4 17h16M8 7h8M8 11h5"/>
       </svg>
+
       <div class="label">MONTHLY BOOKS</div>
       <div class="desc">이번 달 완독</div>
-      <div class="value">2권</div>
+      <div class="value" id="monthlyBooks">—</div>
     </div>
 
     <div class="card">
@@ -429,9 +472,10 @@ DESIGN PREVIEW · 데이터 연동 전
         <rect x="3" y="5" width="18" height="16"/>
         <path d="M7 2v6M17 2v6M3 10h18"/>
       </svg>
+
       <div class="label">YEARLY BOOKS</div>
       <div class="desc">올해 완독</div>
-      <div class="value">15권</div>
+      <div class="value" id="yearlyBooks">—</div>
     </div>
 
     <div class="card">
@@ -440,9 +484,10 @@ DESIGN PREVIEW · 데이터 연동 전
         <path d="M5 3h10l4 4v14H5z"/>
         <path d="M15 3v5h4M8 12h8M8 16h8"/>
       </svg>
+
       <div class="label">TODAY PAGES</div>
       <div class="desc">오늘 읽은 분량</div>
-      <div class="value">30p</div>
+      <div class="value" id="todayPages">—</div>
     </div>
 
     <div class="card">
@@ -452,9 +497,10 @@ DESIGN PREVIEW · 데이터 연동 전
         <circle cx="12" cy="12" r="5"/>
         <circle cx="12" cy="12" r="1"/>
       </svg>
+
       <div class="label">MONTHLY GOAL</div>
       <div class="desc">이번 달 독서 목표</div>
-      <div class="value">3권</div>
+      <div class="value" id="monthlyGoal">—</div>
     </div>
 
   </div>
@@ -465,7 +511,7 @@ DESIGN PREVIEW · 데이터 연동 전
 <section id="books">
   <header>
     <h2>BOOK LIST</h2>
-    <span class="count" id="bookTotal">5 BOOKS</span>
+    <span class="count" id="bookTotal">0 BOOKS</span>
   </header>
 
   <div class="search">
@@ -504,6 +550,7 @@ DESIGN PREVIEW · 데이터 연동 전
       <col style="width:20%">
       <col style="width:22%">
     </colgroup>
+
     <thead>
       <tr>
         <th>TITLE</th>
@@ -512,19 +559,22 @@ DESIGN PREVIEW · 데이터 연동 전
         <th>FINISHED DATE</th>
       </tr>
     </thead>
+
     <tbody id="bookRows"></tbody>
   </table>
 
   <div class="pagination">
     <button id="bookPrev"
       onclick="moveBookPage(-1)">&#10094;</button>
+
     <span id="bookPageInfo">1 / 1</span>
+
     <button id="bookNext"
       onclick="moveBookPage(1)">&#10095;</button>
   </div>
 
   <div class="footer">
-    <span id="bookCount">5 BOOKS</span>
+    <span id="bookCount">0 BOOKS</span>
   </div>
 </section>
 
@@ -542,6 +592,7 @@ DESIGN PREVIEW · 데이터 연동 전
       <col style="width:60%">
       <col style="width:20%">
     </colgroup>
+
     <thead>
       <tr>
         <th>DATE</th>
@@ -549,11 +600,13 @@ DESIGN PREVIEW · 데이터 연동 전
         <th>PAGES</th>
       </tr>
     </thead>
+
     <tbody id="logRows"></tbody>
+
     <tfoot>
       <tr class="total">
         <td colspan="2">TOTAL</td>
-        <td class="total-pages" id="logTotal">120p</td>
+        <td class="total-pages" id="logTotal">—</td>
       </tr>
     </tfoot>
   </table>
@@ -561,13 +614,15 @@ DESIGN PREVIEW · 데이터 연동 전
   <div class="pagination">
     <button id="logPrev"
       onclick="moveLogPage(-1)">&#10094;</button>
+
     <span id="logPageInfo">1 / 1</span>
+
     <button id="logNext"
       onclick="moveLogPage(1)">&#10095;</button>
   </div>
 
   <div class="footer">
-    <span id="logCount">4 RECORDS</span>
+    <span id="logCount">0 RECORDS</span>
     <span>UNIT : PAGES</span>
   </div>
 </section>
@@ -576,62 +631,32 @@ DESIGN PREVIEW · 데이터 연동 전
 
 <script>
 
-// 한국 시간 기준 날짜
+/* =========================
+   기본 설정
+========================= */
 
-const today = new Intl.DateTimeFormat("sv-SE", {
+const API =
+  "https://life-is-better-api.p01034976693.workers.dev/reading";
+
+const KEY = "life_is_better_session";
+
+const $ = id => document.getElementById(id);
+
+const main = document.querySelector("main");
+const auth = $("auth");
+const state = $("state");
+
+let today = new Intl.DateTimeFormat("sv-SE", {
   timeZone: "Asia/Seoul",
   year: "numeric",
   month: "2-digit",
   day: "2-digit"
 }).format(new Date());
 
-const currentMonth = today.slice(0,7);
+let currentMonth = today.slice(0,7);
 
-document.querySelectorAll(".month").forEach(el => {
-  el.textContent = currentMonth.replace("-"," / ");
-});
-
-// 디자인 확인용 가상 데이터
-
-const books = [
-  {
-    title: "아주 작은 습관의 힘",
-    author: "제임스 클리어",
-    status: "READING",
-    finished: ""
-  },
-  {
-    title: "돈의 심리학",
-    author: "모건 하우절",
-    status: "TO READ",
-    finished: ""
-  },
-  {
-    title: "몰입",
-    author: "황농문",
-    status: "TO READ",
-    finished: ""
-  },
-  {
-    title: "역행자",
-    author: "자청",
-    status: "COMPLETED",
-    finished: "2026.12.07"
-  },
-  {
-    title: "데미안",
-    author: "헤르만 헤세",
-    status: "COMPLETED",
-    finished: "2026.12.03"
-  }
-];
-
-const logs = [
-  ["2026-12-11","아주 작은 습관의 힘",30],
-  ["2026-12-10","아주 작은 습관의 힘",25],
-  ["2026-12-09","아주 작은 습관의 힘",35],
-  ["2026-12-08","아주 작은 습관의 힘",30]
-];
+let books = [];
+let logs = [];
 
 let statusFilter = "ALL";
 let bookPage = 1;
@@ -639,19 +664,139 @@ let logPage = 1;
 
 const pageSize = 5;
 
-// 텍스트 안전 처리
+let epoch = 0;
+let busy = false;
 
 function safe(value) {
-  return String(value).replace(/[&<>"']/g, c => ({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#39;"
-  })[c]);
+  return String(value ?? "")
+    .replace(/[&<>"']/g, c => ({
+      "&":"&amp;",
+      "<":"&lt;",
+      ">":"&gt;",
+      '"':"&quot;",
+      "'":"&#39;"
+    })[c]);
 }
 
-// 책 검색 및 상태 필터
+function formatNumber(value, unit = "") {
+  return typeof value === "number" &&
+    Number.isFinite(value)
+      ? value.toLocaleString("ko-KR") + unit
+      : "—";
+}
+
+function formatDate(value) {
+  return value
+    ? String(value).replaceAll("-",".")
+    : "—";
+}
+
+/* =========================
+   현재 읽고 있는 책
+========================= */
+
+function renderCurrent(book) {
+  const cover = $("bookCover");
+
+  cover.replaceChildren();
+
+  function fallback() {
+    cover.replaceChildren();
+
+    const coverTitle = document.createElement("div");
+
+    coverTitle.className = "cover-title";
+
+    coverTitle.textContent =
+      book?.title || "NO BOOK";
+
+    cover.appendChild(coverTitle);
+
+    if (book?.author) {
+      const coverAuthor =
+        document.createElement("div");
+
+      coverAuthor.className = "cover-author";
+      coverAuthor.textContent = book.author;
+
+      cover.appendChild(coverAuthor);
+    }
+  }
+
+  fallback();
+
+  if (book?.cover) {
+    try {
+      const coverURL = new URL(book.cover);
+
+      if (coverURL.protocol === "https:") {
+        const img = document.createElement("img");
+
+        img.alt = book.title || "책 표지";
+
+        img.referrerPolicy = "no-referrer";
+
+        img.onload = () => {
+          if (cover.contains(img)) {
+            cover.replaceChildren(img);
+            img.hidden = false;
+          }
+        };
+
+        img.onerror = () => {
+          if (cover.contains(img)) {
+            fallback();
+          }
+        };
+
+        img.hidden = true;
+
+        cover.appendChild(img);
+
+        img.src = coverURL.href;
+      }
+    } catch {}
+  }
+
+  $("currentTitle").textContent =
+    book?.title || "읽고 있는 책 없음";
+
+  $("currentAuthor").textContent =
+    book?.author || "—";
+
+  $("currentStart").textContent =
+    "START " + formatDate(book?.startDate);
+
+  $("currentPage").textContent =
+    formatNumber(book?.currentPage);
+
+  $("totalPages").textContent =
+    book && book.totalPages > 0
+      ? "/ " + formatNumber(book.totalPages,"p")
+      : "/ —p";
+}
+
+/* =========================
+   독서 요약
+========================= */
+
+function renderSummary(summary) {
+  $("monthlyBooks").textContent =
+    formatNumber(summary.monthlyBooks,"권");
+
+  $("yearlyBooks").textContent =
+    formatNumber(summary.yearlyBooks,"권");
+
+  $("todayPages").textContent =
+    formatNumber(summary.todayPages,"p");
+
+  $("monthlyGoal").textContent =
+    formatNumber(summary.monthlyGoal,"권");
+}
+
+/* =========================
+   도서 목록
+========================= */
 
 function setStatus(status) {
   statusFilter = status;
@@ -670,8 +815,7 @@ function moveBookPage(n) {
 }
 
 function renderBooks() {
-  const keyword = document
-    .getElementById("bookSearch")
+  const keyword = $("bookSearch")
     .value.trim().toLowerCase();
 
   const filtered = books.filter(book => {
@@ -680,8 +824,10 @@ function renderBooks() {
       book.status === statusFilter;
 
     const matchesKeyword =
-      book.title.toLowerCase().includes(keyword) ||
-      book.author.toLowerCase().includes(keyword);
+      String(book.title || "")
+        .toLowerCase().includes(keyword) ||
+      String(book.author || "")
+        .toLowerCase().includes(keyword);
 
     return matchesStatus && matchesKeyword;
   });
@@ -692,17 +838,39 @@ function renderBooks() {
     "COMPLETED": 2
   };
 
-  filtered.sort((a,b) =>
-    order[a.status] - order[b.status] ||
-    b.finished.localeCompare(a.finished)
-  );
+  filtered.sort((a,b) => {
+    const difference =
+      (order[a.status] ?? 9) -
+      (order[b.status] ?? 9);
+
+    if (difference !== 0) {
+      return difference;
+    }
+
+    if (
+      a.status === "COMPLETED" &&
+      b.status === "COMPLETED"
+    ) {
+      return String(b.finishedDate || "")
+        .localeCompare(
+          String(a.finishedDate || "")
+        );
+    }
+
+    return String(a.title || "")
+      .localeCompare(
+        String(b.title || ""), "ko"
+      );
+  });
 
   const totalPages = Math.max(
-    1, Math.ceil(filtered.length/pageSize)
+    1,
+    Math.ceil(filtered.length/pageSize)
   );
 
   bookPage = Math.max(
-    1, Math.min(bookPage,totalPages)
+    1,
+    Math.min(bookPage,totalPages)
   );
 
   const visible = filtered.slice(
@@ -718,7 +886,7 @@ function renderBooks() {
       );
     });
 
-  document.getElementById("bookRows").innerHTML =
+  $("bookRows").innerHTML =
     visible.length ? visible.map(book => {
 
       const color =
@@ -726,13 +894,18 @@ function renderBooks() {
         book.status === "COMPLETED" ? "completed" :
         "to-read";
 
+      const finished =
+        book.status === "COMPLETED"
+          ? formatDate(book.finishedDate)
+          : "—";
+
       return `<tr>
         <td>${safe(book.title)}</td>
-        <td>${safe(book.author)}</td>
+        <td>${safe(book.author || "—")}</td>
         <td class="status ${color}">
-          ${safe(book.status)}
+          ${safe(book.status || "—")}
         </td>
-        <td>${safe(book.finished || "—")}</td>
+        <td>${safe(finished)}</td>
       </tr>`;
 
     }).join("") :
@@ -742,23 +915,25 @@ function renderBooks() {
       </td>
     </tr>`;
 
-  document.getElementById("bookTotal").textContent =
-    books.length+" BOOKS";
+  $("bookTotal").textContent =
+    books.length + " BOOKS";
 
-  document.getElementById("bookCount").textContent =
-    filtered.length+" BOOKS";
+  $("bookCount").textContent =
+    filtered.length + " BOOKS";
 
-  document.getElementById("bookPageInfo").textContent =
-    bookPage+" / "+totalPages;
+  $("bookPageInfo").textContent =
+    bookPage + " / " + totalPages;
 
-  document.getElementById("bookPrev").disabled =
-    bookPage<=1;
+  $("bookPrev").disabled =
+    bookPage <= 1;
 
-  document.getElementById("bookNext").disabled =
-    bookPage>=totalPages;
+  $("bookNext").disabled =
+    bookPage >= totalPages;
 }
 
-// 독서 기록
+/* =========================
+   독서 기록
+========================= */
 
 function moveLogPage(n) {
   logPage += n;
@@ -766,17 +941,23 @@ function moveLogPage(n) {
 }
 
 function renderLogs() {
-
   const filtered = logs
-    .filter(log => log[0].startsWith(currentMonth))
-    .sort((a,b) => b[0].localeCompare(a[0]));
+    .filter(log =>
+      String(log.date || "")
+        .startsWith(currentMonth)
+    )
+    .sort((a,b) =>
+      b.date.localeCompare(a.date)
+    );
 
   const totalPages = Math.max(
-    1,Math.ceil(filtered.length/pageSize)
+    1,
+    Math.ceil(filtered.length/pageSize)
   );
 
   logPage = Math.max(
-    1,Math.min(logPage,totalPages)
+    1,
+    Math.min(logPage,totalPages)
   );
 
   const visible = filtered.slice(
@@ -784,12 +965,14 @@ function renderLogs() {
     logPage*pageSize
   );
 
-  document.getElementById("logRows").innerHTML =
+  $("logRows").innerHTML =
     visible.length ? visible.map(log =>
       `<tr>
-        <td>${safe(log[0].slice(5).replace("-","."))}</td>
-        <td>${safe(log[1])}</td>
-        <td>${log[2]}p</td>
+        <td>
+          ${safe(log.date.slice(5).replace("-","."))}
+        </td>
+        <td>${safe(log.book)}</td>
+        <td>${formatNumber(log.pages,"p")}</td>
       </tr>`
     ).join("") :
     `<tr>
@@ -799,39 +982,260 @@ function renderLogs() {
     </tr>`;
 
   const total = filtered.reduce(
-    (sum,log) => sum+log[2],0
+    (sum,log) => sum + log.pages, 0
   );
 
-  document.getElementById("logTotal").textContent =
-    total.toLocaleString("ko-KR")+"p";
+  $("logTotal").textContent =
+    formatNumber(total,"p");
 
-  document.getElementById("logCount").textContent =
-    filtered.length+" RECORDS";
+  $("logCount").textContent =
+    filtered.length + " RECORDS";
 
-  document.getElementById("logPageInfo").textContent =
-    logPage+" / "+totalPages;
+  $("logPageInfo").textContent =
+    logPage + " / " + totalPages;
 
-  document.getElementById("logPrev").disabled =
-    logPage<=1;
+  $("logPrev").disabled =
+    logPage <= 1;
 
-  document.getElementById("logNext").disabled =
-    logPage>=totalPages;
+  $("logNext").disabled =
+    logPage >= totalPages;
 }
 
-renderBooks();
-renderLogs();
+/* =========================
+   인증 및 잠금
+========================= */
 
-// 개별 위젯 주소 인식
+function stored() {
+  try {
+    return sessionStorage.getItem(KEY);
+  } catch {
+    return null;
+  }
+}
+
+function locked(message) {
+  epoch++;
+  busy = false;
+
+  main.hidden = true;
+
+  books = [];
+  logs = [];
+
+  renderCurrent(null);
+  renderSummary({});
+
+  $("bookRows").replaceChildren();
+  $("logRows").replaceChildren();
+
+  $("bookSearch").value = "";
+
+  $("bookTotal").textContent = "0 BOOKS";
+  $("bookCount").textContent = "0 BOOKS";
+  $("logCount").textContent = "0 RECORDS";
+  $("logTotal").textContent = "—";
+
+  bookPage = 1;
+  logPage = 1;
+
+  auth.hidden = false;
+  state.textContent = message;
+}
+
+/* =========================
+   실제 데이터 반영
+========================= */
+
+function apply(data) {
+  if (
+    !data ||
+    !data.summary ||
+    !Array.isArray(data.books) ||
+    !Array.isArray(data.logs) ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(data.today) ||
+    !/^\d{4}-\d{2}$/.test(data.month)
+  ) {
+    throw Error("Invalid reading data");
+  }
+
+  if (currentMonth !== data.month) {
+    logPage = 1;
+  }
+
+  today = data.today;
+  currentMonth = data.month;
+
+  document.querySelectorAll(".month")
+    .forEach(el => {
+      el.textContent =
+        currentMonth.replace("-"," / ");
+    });
+
+  books = data.books.filter(book =>
+    book && typeof book.title === "string"
+  );
+
+  logs = data.logs.filter(log =>
+    log &&
+    /^\d{4}-\d{2}-\d{2}$/.test(log.date) &&
+    typeof log.pages === "number" &&
+    Number.isFinite(log.pages)
+  );
+
+  renderCurrent(data.currentBook);
+  renderSummary(data.summary);
+  renderBooks();
+  renderLogs();
+
+  document.querySelector(".preview").textContent =
+    "LIVE · 60초 자동 갱신";
+
+  main.hidden = false;
+  auth.hidden = true;
+  state.textContent = "";
+}
+
+/* =========================
+   Cloudflare API 연결
+========================= */
+
+async function refresh(
+  key = stored(),
+  manual = false
+) {
+  if (!key) {
+    locked("인증 필요");
+    return;
+  }
+
+  if (busy && !manual) return;
+
+  const id = ++epoch;
+
+  busy = true;
+
+  try {
+    const response = await fetch(API, {
+      headers: {
+        Authorization: "Bearer " + key
+      },
+      cache: "no-store"
+    });
+
+    if (id !== epoch) return;
+
+    if (response.status === 401) {
+      try {
+        if (stored() === key) {
+          sessionStorage.removeItem(KEY);
+        }
+      } catch {}
+
+      locked("인증 실패 · 다시 입력해 주세요");
+      return;
+    }
+
+    if (!response.ok) {
+      throw Error("HTTP " + response.status);
+    }
+
+    const payload = await response.json();
+
+    if (id !== epoch) return;
+
+    if (payload.status !== "success") {
+      throw Error("API error");
+    }
+
+    if (manual) {
+      try {
+        sessionStorage.setItem(KEY,key);
+      } catch {
+        locked("세션 저장 불가");
+        return;
+      }
+    } else if (stored() !== key) {
+      locked("인증 상태 변경");
+      return;
+    }
+
+    apply(payload.data);
+
+  } catch {
+    if (id === epoch) {
+      locked("연결 실패 · 다시 시도해 주세요");
+    }
+
+  } finally {
+    if (id === epoch) {
+      busy = false;
+    }
+  }
+}
+
+$("connect").onclick = () => {
+  const input = $("access");
+  const key = input.value.trim();
+
+  input.value = "";
+
+  refresh(key,true);
+};
+
+$("access").addEventListener("keydown", event => {
+  if (event.key === "Enter") {
+    $("connect").click();
+  }
+});
+
+/* =========================
+   BUDGET과 인증 공유
+========================= */
+
+window.addEventListener("storage", event => {
+  if (event.key === KEY || event.key === null) {
+    locked("인증 상태 변경");
+    refresh();
+  }
+});
+
+/* =========================
+   자동 갱신
+========================= */
+
+setInterval(() => {
+  if (!document.hidden && stored()) {
+    refresh();
+  }
+},60000);
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) {
+    refresh();
+  }
+});
+
+/* =========================
+   개별 위젯 주소 인식
+========================= */
 
 window.addEventListener("hashchange", () => {
-  const allowed = ["current","summary","books","log"];
+  const allowed = [
+    "current","summary","books","log"
+  ];
+
   const hash = location.hash.slice(1);
-  const query = new URLSearchParams(location.search).get("view");
+
+  const query = new URLSearchParams(
+    location.search
+  ).get("view");
 
   document.documentElement.dataset.view =
     allowed.includes(query) ? query :
     allowed.includes(hash) ? hash : "all";
 });
+
+refresh();
 
 </script>
 </body>
