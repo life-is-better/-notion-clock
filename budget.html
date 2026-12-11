@@ -20,29 +20,32 @@
 * { box-sizing: border-box; }
 body {
   margin: 0;
-  padding: 16px;
+  padding: 8px;
   background: var(--bg);
   color: var(--text);
   font-family: Arial, "Malgun Gothic", sans-serif;
   font-size: 14px;
 }
 main {
-  max-width: 1100px;
+  width: 100%;
   margin: auto;
 }
 section {
-  margin-bottom: 30px;
+  margin-bottom: 24px;
   border-bottom: 1px solid var(--blue);
-  padding-bottom: 16px;
+  padding-bottom: 12px;
+}
+section:last-child {
+  margin-bottom: 0;
 }
 header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   border-bottom: 1px solid var(--blue);
-  padding: 0 0 12px;
-  margin-bottom: 14px;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
 }
 h2 {
   margin: 0;
@@ -55,13 +58,13 @@ h2 {
 }
 .grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 8px;
 }
 .card {
   background: var(--card);
   border: 1px solid var(--border);
-  padding: 17px;
+  padding: 14px;
   min-width: 0;
 }
 .full {
@@ -74,28 +77,28 @@ h2 {
 }
 .desc {
   font-size: 12px;
-  margin-top: 7px;
+  margin-top: 6px;
   color: #B5B5B5;
 }
 .amount {
-  font-size: clamp(18px, 3vw, 29px);
+  font-size: clamp(18px,3vw,28px);
   font-weight: 600;
-  margin-top: 13px;
+  margin-top: 10px;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
-.full .amount { font-size: 32px; }
+.full .amount { font-size: 30px; }
 .green { color: var(--green); }
 .red { color: var(--red); }
 .blue { color: var(--blue); }
 table {
   width: 100%;
   border-collapse: collapse;
-  margin-top: 12px;
+  margin-top: 10px;
   font-size: 13px;
 }
 th, td {
-  padding: 13px 8px;
+  padding: 10px 8px;
   border-bottom: 1px solid var(--border);
   text-align: left;
 }
@@ -112,12 +115,11 @@ th:last-child, td:last-child {
   border-left: 3px solid var(--blue);
   padding-left: 10px;
 }
-.total {
-  font-weight: bold;
-}
+.total { font-weight: bold; }
 .footer {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   margin-top: 12px;
   font-size: 10px;
   color: var(--muted);
@@ -127,7 +129,7 @@ button {
   background: transparent;
   color: var(--muted);
   border: 1px solid var(--border);
-  padding: 8px 12px;
+  padding: 7px 11px;
   font-size: 11px;
   cursor: pointer;
   border-radius: 0;
@@ -137,6 +139,10 @@ button:hover, button.active {
   border-color: var(--blue);
   background: #27303A;
 }
+button:disabled {
+  opacity: .35;
+  cursor: default;
+}
 .controls {
   display: flex;
   gap: 5px;
@@ -145,66 +151,82 @@ button:hover, button.active {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-bottom: 12px;
+  padding-bottom: 10px;
   color: var(--blue);
 }
 .filters {
   display: flex;
   gap: 6px;
-  margin-top: 15px;
+  margin-top: 12px;
 }
 .empty {
   text-align: center !important;
-  padding: 28px 8px;
+  padding: 24px 8px;
+  color: var(--muted);
+}
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  font-size: 11px;
   color: var(--muted);
 }
 .preview {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 10px;
   text-align: right;
-  margin-bottom: 20px;
+  margin-bottom: 10px;
 }
-@media (max-width: 480px) {
-  body { padding: 8px; }
-  .card { padding: 12px; }
+@media(max-width:480px) {
+  body { padding: 5px; }
+  .card { padding: 10px; }
   h2 { font-size: 13px; }
-  .full .amount { font-size: 26px; }
-  th, td { padding: 11px 4px; font-size: 11px; }
-  button { padding: 7px 9px; }
+  .full .amount { font-size: 25px; }
+  th,td { padding: 9px 4px; font-size: 11px; }
+  button { padding: 6px 8px; }
 }
 </style>
 </head>
 <body>
 <main>
 
-<div class="preview">DESIGN PREVIEW · 데이터 연동 전</div>
+<div class="preview">
+DESIGN PREVIEW · 데이터 연동 전
+</div>
 
-<section>
+<section id="summary">
   <header>
     <h2>MONTHLY SUMMARY</h2>
     <span class="month"></span>
   </header>
+
   <div class="grid">
     <div class="card full">
       <div class="label">TOTAL BALANCE</div>
       <div class="desc">현재 총 자금</div>
       <div class="amount">₩3,250,000</div>
     </div>
+
     <div class="card">
       <div class="label">INCOME</div>
       <div class="desc">이번 달 수입 (용돈)</div>
       <div class="amount green">₩1,500,000</div>
     </div>
+
     <div class="card">
       <div class="label">EXPENSE</div>
       <div class="desc">이번 달 지출</div>
       <div class="amount red">₩450,000</div>
     </div>
+
     <div class="card">
       <div class="label">FIXED EXPENSE</div>
       <div class="desc">이번 달 고정지출</div>
       <div class="amount">₩200,000</div>
     </div>
+
     <div class="card">
       <div class="label">AVAILABLE BALANCE</div>
       <div class="desc">이번 달 사용 가능 금액</div>
@@ -213,86 +235,116 @@ button:hover, button.active {
   </div>
 </section>
 
-<section>
+<section id="budget">
   <header>
     <h2>MONTHLY BUDGET</h2>
     <span class="month"></span>
   </header>
+
   <div class="card">
     <div class="label">TOTAL EXPENSE</div>
     <div class="desc">이번 달 총 지출</div>
     <div class="amount red">₩450,000</div>
   </div>
+
   <table>
     <thead>
-      <tr><th>CATEGORY</th><th>EXPENSE</th></tr>
+      <tr>
+        <th>CATEGORY</th>
+        <th>EXPENSE</th>
+      </tr>
     </thead>
     <tbody id="categoryRows"></tbody>
     <tfoot>
       <tr class="total">
-        <td>TOTAL</td><td>₩450,000</td>
+        <td>TOTAL</td>
+        <td>₩450,000</td>
       </tr>
     </tfoot>
   </table>
+
   <div class="footer">
-    <span>9 CATEGORIES</span><span>UNIT : KRW</span>
+    <span>9 CATEGORIES</span>
+    <span>UNIT : KRW</span>
   </div>
 </section>
 
-<section>
+<section id="transactions">
   <header>
     <h2>TRANSACTIONS</h2>
     <div class="controls">
-      <button id="dayBtn" class="active" onclick="setMode('day')">DAY</button>
-      <button id="monthBtn" onclick="setMode('month')">MONTH</button>
+      <button id="dayBtn" class="active"
+        onclick="setMode('day')">DAY</button>
+      <button id="monthBtn"
+        onclick="setMode('month')">MONTH</button>
     </div>
   </header>
+
   <div class="date-nav">
     <button id="prev" onclick="moveDay(-1)">&#10094;</button>
     <span id="selectedDate"></span>
     <button id="next" onclick="moveDay(1)">&#10095;</button>
   </div>
+
   <div class="grid">
     <div class="card">
       <div class="label" id="incomeLabel">DAILY INCOME</div>
       <div class="amount green" id="incomeAmount">₩0</div>
     </div>
+
     <div class="card">
       <div class="label" id="expenseLabel">DAILY EXPENSE</div>
       <div class="amount red" id="expenseAmount">₩0</div>
     </div>
   </div>
+
   <div class="filters">
-    <button class="active" data-filter="all" onclick="setFilter('all')">ALL</button>
-    <button data-filter="income" onclick="setFilter('income')">INCOME</button>
-    <button data-filter="expense" onclick="setFilter('expense')">EXPENSE</button>
+    <button class="active" data-filter="all"
+      onclick="setFilter('all')">ALL</button>
+    <button data-filter="income"
+      onclick="setFilter('income')">INCOME</button>
+    <button data-filter="expense"
+      onclick="setFilter('expense')">EXPENSE</button>
   </div>
+
   <table>
     <thead id="transactionHead"></thead>
     <tbody id="transactionRows"></tbody>
   </table>
+
+  <div class="pagination">
+    <button id="prevPage"
+      onclick="movePage(-1)">&#10094;</button>
+    <span id="pageInfo">1 / 1</span>
+    <button id="nextPage"
+      onclick="movePage(1)">&#10095;</button>
+  </div>
+
   <div class="footer">
     <span id="recordCount">0 RECORDS</span>
     <span>UNIT : KRW</span>
   </div>
 </section>
 
-<section>
+<section id="savings">
   <header>
     <h2>SAVINGS</h2>
     <span class="month"></span>
   </header>
+
   <div class="grid">
     <div class="card full">
       <div class="label">TOTAL SAVINGS</div>
       <div class="desc">현재 총 저축 금액</div>
       <div class="amount">₩2,400,000</div>
     </div>
+
     <div class="card">
       <div class="label">MONTHLY SAVINGS</div>
       <div class="desc">이번 달 저축</div>
       <div class="amount green">₩300,000</div>
     </div>
+
     <div class="card">
       <div class="label">MONTHLY GOAL</div>
       <div class="desc">이번 달 저축 목표</div>
@@ -302,6 +354,7 @@ button:hover, button.active {
 </section>
 
 </main>
+
 <script>
 const won = n => "₩" + n.toLocaleString("ko-KR");
 
@@ -315,13 +368,17 @@ function koreaDate() {
 }
 
 const today = koreaDate();
-const currentMonth = today.slice(0, 7);
+const currentMonth = today.slice(0,7);
+
 let selected = today;
 let mode = "day";
 let filter = "all";
+let page = 1;
+
+const pageSize = 5;
 
 document.querySelectorAll(".month").forEach(el => {
-  el.textContent = currentMonth.replace("-", " / ");
+  el.textContent = currentMonth.replace("-"," / ");
 });
 
 const categories = [
@@ -339,13 +396,15 @@ const categories = [
 document.getElementById("categoryRows").innerHTML =
   categories.map(([name,amount,color]) =>
     `<tr>
-      <td><span class="category" style="border-color:${color}">${name}</span></td>
+      <td>
+        <span class="category"
+          style="border-color:${color}">${name}</span>
+      </td>
       <td>${won(amount)}</td>
     </tr>`
   ).join("");
 
 // 디자인 확인용 가상 데이터
-// 실제 개인정보 및 API 인증 정보는 넣지 않습니다.
 const transactions = [
   [today,"커피","식비",2000,"expense"],
   [today,"점심 식사","식비",8000,"expense"],
@@ -363,45 +422,67 @@ const transactions = [
 
 function setMode(value) {
   mode = value;
+  page = 1;
   render();
 }
 
 function setFilter(value) {
   filter = value;
+  page = 1;
   render();
 }
 
 function moveDay(n) {
-  const d = new Date(selected + "T12:00:00Z");
-  d.setUTCDate(d.getUTCDate() + n);
+  const d = new Date(selected+"T12:00:00Z");
+  d.setUTCDate(d.getUTCDate()+n);
   selected = d.toISOString().slice(0,10);
+  page = 1;
+  render();
+}
+
+function movePage(n) {
+  page += n;
   render();
 }
 
 function render() {
   const daily = mode === "day";
 
-  document.getElementById("dayBtn").classList.toggle("active",daily);
-  document.getElementById("monthBtn").classList.toggle("active",!daily);
-  document.getElementById("prev").style.visibility = daily ? "visible" : "hidden";
-  document.getElementById("next").style.visibility = daily ? "visible" : "hidden";
+  document.getElementById("dayBtn")
+    .classList.toggle("active",daily);
+
+  document.getElementById("monthBtn")
+    .classList.toggle("active",!daily);
+
+  document.getElementById("prev").style.visibility =
+    daily ? "visible" : "hidden";
+
+  document.getElementById("next").style.visibility =
+    daily ? "visible" : "hidden";
+
   document.getElementById("selectedDate").textContent =
     (daily ? selected : currentMonth).replaceAll("-"," / ");
 
   const period = transactions.filter(t =>
-    daily ? t[0] === selected : t[0].startsWith(currentMonth)
+    daily ? t[0] === selected :
+    t[0].startsWith(currentMonth)
   );
 
   const sum = type => period
     .filter(t => t[4] === type)
-    .reduce((a,t) => a + t[3],0);
+    .reduce((a,t) => a+t[3],0);
 
   document.getElementById("incomeLabel").textContent =
     daily ? "DAILY INCOME" : "MONTHLY INCOME";
+
   document.getElementById("expenseLabel").textContent =
     daily ? "DAILY EXPENSE" : "MONTHLY EXPENSE";
-  document.getElementById("incomeAmount").textContent = won(sum("income"));
-  document.getElementById("expenseAmount").textContent = won(sum("expense"));
+
+  document.getElementById("incomeAmount").textContent =
+    won(sum("income"));
+
+  document.getElementById("expenseAmount").textContent =
+    won(sum("expense"));
 
   document.querySelectorAll("[data-filter]").forEach(b =>
     b.classList.toggle("active",b.dataset.filter === filter)
@@ -411,14 +492,25 @@ function render() {
     filter === "all" || t[4] === filter
   ).sort((a,b) => b[0].localeCompare(a[0]));
 
+  const totalPages = Math.max(1,Math.ceil(rows.length/pageSize));
+
+  page = Math.max(1,Math.min(page,totalPages));
+
+  const visibleRows = rows.slice(
+    (page-1)*pageSize,page*pageSize
+  );
+
   document.getElementById("transactionHead").innerHTML =
-    `<tr>${daily ? "" : "<th>DATE</th>"}
-    <th>DESCRIPTION</th><th>CATEGORY</th><th>AMOUNT</th></tr>`;
+    `<tr>${daily?"":"<th>DATE</th>"}
+      <th>DESCRIPTION</th>
+      <th>CATEGORY</th>
+      <th>AMOUNT</th>
+    </tr>`;
 
   document.getElementById("transactionRows").innerHTML =
-    rows.length ? rows.map(t =>
+    visibleRows.length ? visibleRows.map(t =>
       `<tr>
-        ${daily ? "" : `<td>${t[0].slice(5).replace("-",".")}</td>`}
+        ${daily?"":`<td>${t[0].slice(5).replace("-",".")}</td>`}
         <td>${t[1]}</td>
         <td>${t[2]}</td>
         <td class="${t[4]==="income"?"green":"red"}">
@@ -426,13 +518,43 @@ function render() {
         </td>
       </tr>`
     ).join("") :
-    `<tr><td class="empty" colspan="${daily?3:4}">거래 내역 없음</td></tr>`;
+    `<tr>
+      <td class="empty" colspan="${daily?3:4}">
+        거래 내역 없음
+      </td>
+    </tr>`;
 
   document.getElementById("recordCount").textContent =
-    rows.length + " RECORDS";
+    rows.length+" RECORDS";
+
+  document.getElementById("pageInfo").textContent =
+    page+" / "+totalPages;
+
+  document.getElementById("prevPage").disabled = page<=1;
+  document.getElementById("nextPage").disabled = page>=totalPages;
 }
 
 render();
+
+// 주소에 따라 개별 위젯 표시
+const view = new URLSearchParams(location.search).get("view");
+
+const allowedViews = [
+  "summary",
+  "budget",
+  "transactions",
+  "savings"
+];
+
+if (allowedViews.includes(view)) {
+  document.querySelectorAll("main > section").forEach(section => {
+    if (section.id !== view) {
+      section.style.display = "none";
+    } else {
+      section.style.marginBottom = "0";
+    }
+  });
+}
 </script>
 </body>
 </html>
