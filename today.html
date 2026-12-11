@@ -21,6 +21,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 body {
   margin: 0;
   padding: 8px;
@@ -87,6 +91,7 @@ h2 {
   font-weight: 600;
   overflow-wrap: anywhere;
   line-height: 1.5;
+  max-width: 100%;
 }
 
 .caption {
@@ -100,11 +105,84 @@ h2 {
   margin-top: 12px;
 }
 
-.preview {
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.state {
   font-size: 10px;
   color: var(--muted);
   text-align: right;
-  margin-bottom: 8px;
+}
+
+.auth {
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 18px;
+}
+
+.auth-title {
+  color: var(--blue);
+  font-size: 13px;
+  letter-spacing: 1px;
+  margin-bottom: 12px;
+}
+
+.auth-row {
+  display: flex;
+  gap: 8px;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 10px;
+  border-radius: 0;
+  outline: none;
+  font-size: 12px;
+}
+
+input:focus {
+  border-color: var(--blue);
+}
+
+button {
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--blue);
+  padding: 8px 12px;
+  font-size: 10px;
+  letter-spacing: .5px;
+  cursor: pointer;
+  border-radius: 0;
+}
+
+button:hover {
+  border-color: var(--blue);
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: default;
+}
+
+#logout {
+  padding: 3px 7px;
+  font-size: 9px;
+}
+
+.auth-message {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 10px;
+  line-height: 1.6;
 }
 
 @media(max-width:480px) {
@@ -139,14 +217,28 @@ h2 {
   #date {
     font-size: 11px;
   }
+
+  .auth {
+    padding: 12px;
+  }
+
+  .toolbar {
+    gap: 6px;
+  }
 }
 </style>
 </head>
 
 <body>
 
-<div class="preview">
-  DESIGN PREVIEW · 데이터 연동 전
+<div class="toolbar">
+  <span class="state" id="state">
+    CONNECTING
+  </span>
+
+  <button id="logout" type="button" hidden>
+    LOGOUT
+  </button>
 </div>
 
 <header>
@@ -154,9 +246,49 @@ h2 {
   <span id="date"></span>
 </header>
 
+<!-- AUTHENTICATION -->
+
+<div class="auth" id="auth" hidden>
+
+  <div class="auth-title">
+    LIFE IS BETTER · CONNECT
+  </div>
+
+  <form id="authForm">
+
+    <div class="auth-row">
+
+      <input
+        id="access"
+        type="password"
+        placeholder="API Access Key"
+        autocomplete="off"
+        aria-label="API Access Key"
+        required
+      >
+
+      <button id="connect" type="submit">
+        CONNECT
+      </button>
+
+    </div>
+
+  </form>
+
+  <div class="auth-message" id="authMessage">
+    API Access Key를 입력해 주세요.
+  </div>
+
+</div>
+
+<!-- TODAY CONTENT -->
+
+<main id="main" hidden>
+
 <div class="grid">
 
   <!-- WORK OUT -->
+
   <div class="card">
 
     <svg viewBox="0 0 24 24"
@@ -175,12 +307,15 @@ h2 {
     </svg>
 
     <div class="label">오늘의 운동</div>
-    <div class="value" id="workout"></div>
-    <div class="caption" id="workoutEn"></div>
+    <div class="value" id="workout">—</div>
+    <div class="caption" id="workoutEn">
+      TODAY WORKOUT
+    </div>
 
   </div>
 
   <!-- BUDGET -->
+
   <div class="card">
 
     <svg viewBox="0 0 24 24"
@@ -195,12 +330,13 @@ h2 {
     </svg>
 
     <div class="label">오늘의 지출</div>
-    <div class="value" id="expense">₩10,000</div>
+    <div class="value" id="expense">—</div>
     <div class="caption">DAILY EXPENSE</div>
 
   </div>
 
   <!-- READING -->
+
   <div class="card">
 
     <svg viewBox="0 0 24 24"
@@ -213,9 +349,7 @@ h2 {
     </svg>
 
     <div class="label">읽고 있는 책</div>
-    <div class="value" id="book">
-      아주 작은 습관의 힘
-    </div>
+    <div class="value" id="book">—</div>
     <div class="caption">CURRENTLY READING</div>
 
   </div>
@@ -224,48 +358,460 @@ h2 {
 
 <div class="bottom-line"></div>
 
+</main>
+
 <script>
 
-const routine = {
-  Mon: ["가슴 · 어깨 · 코어", "CHEST / SHOULDERS / CORE"],
-  Tue: ["인터벌 러닝", "INTERVAL RUNNING"],
-  Wed: ["하체", "LOWER BODY"],
-  Thu: ["휴식", "REST DAY"],
-  Fri: ["등 · 팔 · 코어", "BACK / ARMS / CORE"],
-  Sat: ["러닝", "STEADY RUNNING"],
-  Sun: ["휴식", "REST DAY"]
-};
+/* =========================
+   API CONFIGURATION
+========================= */
 
-function updateToday() {
+const API =
+  "https://life-is-better-api.p01034976693.workers.dev/today";
 
-  const now = new Date();
+const KEY = "life_is_better_session";
 
-  const date = new Intl.DateTimeFormat("sv-SE", {
+const $ = id => document.getElementById(id);
+
+let epoch = 0;
+let busy = false;
+let lastDate = "";
+let controller = null;
+
+/* =========================
+   SESSION STORAGE
+========================= */
+
+function stored() {
+  try {
+    return sessionStorage.getItem(KEY) || "";
+  } catch {
+    return "";
+  }
+}
+
+function saveKey(key) {
+  try {
+    sessionStorage.setItem(KEY, key);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function clearKey() {
+  try {
+    sessionStorage.removeItem(KEY);
+  } catch {}
+}
+
+/* =========================
+   KOREAN DATE
+========================= */
+
+function koreaDate() {
+  return new Intl.DateTimeFormat("sv-SE", {
     timeZone: "Asia/Seoul",
     year: "numeric",
     month: "2-digit",
     day: "2-digit"
-  }).format(now);
-
-  const day = new Intl.DateTimeFormat("en-US", {
-    timeZone: "Asia/Seoul",
-    weekday: "short"
-  }).format(now);
-
-  document.getElementById("date").textContent =
-    date.replace(/-/g, ".") + " " + day.toUpperCase();
-
-  const workout = routine[day];
-
-  document.getElementById("workout").textContent =
-    workout[0];
-
-  document.getElementById("workoutEn").textContent =
-    workout[1];
+  }).format(new Date());
 }
 
-updateToday();
-setInterval(updateToday, 1000);
+function koreaWeekday() {
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Seoul",
+    weekday: "short"
+  }).format(new Date()).toUpperCase();
+}
+
+function updateDate() {
+  const today = koreaDate();
+
+  $("date").textContent =
+    today.replace(/-/g, ".") +
+    " " +
+    koreaWeekday();
+
+  return today;
+}
+
+/* =========================
+   CURRENCY FORMAT
+========================= */
+
+function won(value) {
+  if (
+    typeof value !== "number" ||
+    !Number.isFinite(value)
+  ) {
+    return "—";
+  }
+
+  const sign = value < 0 ? "-" : "";
+
+  return sign + "₩" +
+    Math.abs(value).toLocaleString("ko-KR");
+}
+
+/* =========================
+   LOCK SCREEN
+========================= */
+
+function locked(message) {
+  epoch++;
+
+  if (controller) {
+    controller.abort();
+    controller = null;
+  }
+
+  busy = false;
+  lastDate = "";
+
+  $("main").hidden = true;
+  $("logout").hidden = true;
+  $("auth").hidden = false;
+
+  $("workout").textContent = "—";
+  $("workoutEn").textContent = "TODAY WORKOUT";
+  $("expense").textContent = "—";
+  $("book").textContent = "—";
+
+  $("access").value = "";
+  $("connect").disabled = false;
+
+  $("state").textContent = "LOCKED";
+
+  $("authMessage").textContent =
+    message || "API Access Key를 입력해 주세요.";
+}
+
+/* =========================
+   VALIDATE API DATA
+========================= */
+
+function validate(data) {
+  return Boolean(
+    data &&
+    typeof data.today === "string" &&
+    /^\d{4}-\d{2}-\d{2}$/.test(data.today) &&
+    data.weekday &&
+    typeof data.weekday.en === "string" &&
+    data.workout &&
+    typeof data.workout.name === "string" &&
+    typeof data.workout.subtitle === "string" &&
+    data.budget &&
+    typeof data.budget.dailyExpense === "number" &&
+    Number.isFinite(data.budget.dailyExpense) &&
+    data.reading &&
+    (
+      data.reading.currentBook === null ||
+      typeof data.reading.currentBook?.title === "string"
+    )
+  );
+}
+
+/* =========================
+   APPLY TODAY DATA
+========================= */
+
+function apply(data) {
+
+  if (!validate(data)) {
+    throw new Error("Invalid TODAY data");
+  }
+
+  if (data.today !== koreaDate()) {
+    throw new Error("Date changed");
+  }
+
+  $("date").textContent =
+    data.today.replace(/-/g, ".") +
+    " " +
+    data.weekday.en;
+
+  $("workout").textContent =
+    data.workout.name || "운동 미등록";
+
+  $("workoutEn").textContent =
+    data.workout.subtitle || "TODAY WORKOUT";
+
+  $("expense").textContent =
+    won(data.budget.dailyExpense);
+
+  const currentBook =
+    data.reading.currentBook;
+
+  $("book").textContent =
+    currentBook?.title || "NO BOOK";
+
+  lastDate = data.today;
+
+  $("auth").hidden = true;
+  $("main").hidden = false;
+  $("logout").hidden = false;
+
+  $("state").textContent =
+    "LIVE · 60초 자동 갱신";
+}
+
+/* =========================
+   FETCH TODAY API
+========================= */
+
+async function refresh(
+  key = stored(),
+  manual = false
+) {
+
+  if (!key) {
+    locked();
+    return;
+  }
+
+  if (busy) return;
+
+  busy = true;
+
+  const currentEpoch = epoch;
+
+  const requestController =
+    new AbortController();
+
+  controller = requestController;
+
+  const timeout = setTimeout(
+    () => requestController.abort(),
+    15000
+  );
+
+  if (manual || $("main").hidden) {
+    $("state").textContent = "CONNECTING";
+    $("connect").disabled = true;
+
+    $("authMessage").textContent =
+      "Notion 데이터를 불러오는 중입니다.";
+  }
+
+  try {
+
+    const response = await fetch(API, {
+      method: "GET",
+
+      headers: {
+        Authorization: `Bearer ${key}`
+      },
+
+      cache: "no-store",
+
+      signal: requestController.signal
+    });
+
+    if (currentEpoch !== epoch) return;
+
+    if (response.status === 401) {
+
+      clearKey();
+
+      locked(
+        "인증에 실패했습니다. Access Key를 확인해 주세요."
+      );
+
+      return;
+    }
+
+    if (!response.ok) {
+      throw new Error(
+        `HTTP ${response.status}`
+      );
+    }
+
+    const result = await response.json();
+
+    if (currentEpoch !== epoch) return;
+
+    if (
+      result.status !== "success" ||
+      result.module !== "TODAY" ||
+      !validate(result.data)
+    ) {
+      throw new Error("Invalid response");
+    }
+
+    if (manual && !saveKey(key)) {
+      locked(
+        "브라우저의 세션 저장소를 사용할 수 없습니다."
+      );
+      return;
+    }
+
+    if (!manual && stored() !== key) {
+      locked();
+      return;
+    }
+
+    apply(result.data);
+
+    $("access").value = "";
+
+  } catch (error) {
+
+    if (currentEpoch !== epoch) return;
+
+    locked(
+      "데이터를 불러오지 못했습니다. 잠시 후 다시 연결해 주세요."
+    );
+
+  } finally {
+
+    clearTimeout(timeout);
+
+    if (currentEpoch === epoch) {
+      busy = false;
+      controller = null;
+      $("connect").disabled = false;
+    }
+  }
+}
+
+/* =========================
+   LOGIN
+========================= */
+
+$("authForm").addEventListener(
+  "submit",
+  event => {
+
+    event.preventDefault();
+
+    const key = $("access").value.trim();
+
+    if (!key) return;
+
+    $("access").value = "";
+
+    refresh(key, true);
+  }
+);
+
+/* =========================
+   LOGOUT
+========================= */
+
+$("logout").addEventListener(
+  "click",
+  () => {
+
+    clearKey();
+
+    locked("로그아웃되었습니다.");
+  }
+);
+
+/* =========================
+   SHARED SESSION
+========================= */
+
+window.addEventListener(
+  "storage",
+  event => {
+
+    if (
+      event.key !== KEY &&
+      event.key !== null
+    ) return;
+
+    const key = stored();
+
+    if (!key) {
+      locked("로그아웃되었습니다.");
+      return;
+    }
+
+    locked();
+
+    refresh(key);
+  }
+);
+
+/* =========================
+   AUTO REFRESH
+========================= */
+
+setInterval(() => {
+
+  if (document.hidden) return;
+
+  const key = stored();
+
+  if (key) {
+    refresh(key);
+  } else if (!$("main").hidden) {
+    locked();
+  }
+
+}, 60000);
+
+/* =========================
+   DATE ROLLOVER
+========================= */
+
+setInterval(() => {
+
+  const today = updateDate();
+
+  if (
+    lastDate &&
+    lastDate !== today
+  ) {
+
+    const key = stored();
+
+    locked("새로운 날짜의 데이터를 불러옵니다.");
+
+    if (key) {
+      refresh(key);
+    }
+  }
+
+}, 1000);
+
+/* =========================
+   PAGE VISIBILITY
+========================= */
+
+document.addEventListener(
+  "visibilitychange",
+  () => {
+
+    if (document.hidden) return;
+
+    updateDate();
+
+    const key = stored();
+
+    if (key) {
+      refresh(key);
+    } else {
+      locked();
+    }
+  }
+);
+
+/* =========================
+   INITIAL LOAD
+========================= */
+
+updateDate();
+
+const initialKey = stored();
+
+if (initialKey) {
+  refresh(initialKey);
+} else {
+  locked();
+}
 
 </script>
 
