@@ -1,0 +1,438 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BUDGET</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #191919;
+  --card: #242424;
+  --border: #353535;
+  --blue: #8CA9CB;
+  --green: #8EB9A2;
+  --red: #D5A09D;
+  --text: #DEDEDE;
+  --muted: #999999;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 16px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, "Malgun Gothic", sans-serif;
+  font-size: 14px;
+}
+main {
+  max-width: 1100px;
+  margin: auto;
+}
+section {
+  margin-bottom: 30px;
+  border-bottom: 1px solid var(--blue);
+  padding-bottom: 16px;
+}
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 1px solid var(--blue);
+  padding: 0 0 12px;
+  margin-bottom: 14px;
+}
+h2 {
+  margin: 0;
+  font-size: 16px;
+  letter-spacing: 1.4px;
+}
+.month {
+  color: var(--blue);
+  font-size: 13px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 17px;
+  min-width: 0;
+}
+.full {
+  grid-column: 1 / -1;
+}
+.label {
+  font-size: 11px;
+  letter-spacing: 1.2px;
+  color: var(--muted);
+}
+.desc {
+  font-size: 12px;
+  margin-top: 7px;
+  color: #B5B5B5;
+}
+.amount {
+  font-size: clamp(18px, 3vw, 29px);
+  font-weight: 600;
+  margin-top: 13px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.full .amount { font-size: 32px; }
+.green { color: var(--green); }
+.red { color: var(--red); }
+.blue { color: var(--blue); }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 12px;
+  font-size: 13px;
+}
+th, td {
+  padding: 13px 8px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+th {
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+th:last-child, td:last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.category {
+  border-left: 3px solid var(--blue);
+  padding-left: 10px;
+}
+.total {
+  font-weight: bold;
+}
+.footer {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 12px;
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+button {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  padding: 8px 12px;
+  font-size: 11px;
+  cursor: pointer;
+  border-radius: 0;
+}
+button:hover, button.active {
+  color: var(--blue);
+  border-color: var(--blue);
+  background: #27303A;
+}
+.controls {
+  display: flex;
+  gap: 5px;
+}
+.date-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  color: var(--blue);
+}
+.filters {
+  display: flex;
+  gap: 6px;
+  margin-top: 15px;
+}
+.empty {
+  text-align: center !important;
+  padding: 28px 8px;
+  color: var(--muted);
+}
+.preview {
+  color: var(--muted);
+  font-size: 11px;
+  text-align: right;
+  margin-bottom: 20px;
+}
+@media (max-width: 480px) {
+  body { padding: 8px; }
+  .card { padding: 12px; }
+  h2 { font-size: 13px; }
+  .full .amount { font-size: 26px; }
+  th, td { padding: 11px 4px; font-size: 11px; }
+  button { padding: 7px 9px; }
+}
+</style>
+</head>
+<body>
+<main>
+
+<div class="preview">DESIGN PREVIEW · 데이터 연동 전</div>
+
+<section>
+  <header>
+    <h2>MONTHLY SUMMARY</h2>
+    <span class="month"></span>
+  </header>
+  <div class="grid">
+    <div class="card full">
+      <div class="label">TOTAL BALANCE</div>
+      <div class="desc">현재 총 자금</div>
+      <div class="amount">₩3,250,000</div>
+    </div>
+    <div class="card">
+      <div class="label">INCOME</div>
+      <div class="desc">이번 달 수입 (용돈)</div>
+      <div class="amount green">₩1,500,000</div>
+    </div>
+    <div class="card">
+      <div class="label">EXPENSE</div>
+      <div class="desc">이번 달 지출</div>
+      <div class="amount red">₩450,000</div>
+    </div>
+    <div class="card">
+      <div class="label">FIXED EXPENSE</div>
+      <div class="desc">이번 달 고정지출</div>
+      <div class="amount">₩200,000</div>
+    </div>
+    <div class="card">
+      <div class="label">AVAILABLE BALANCE</div>
+      <div class="desc">이번 달 사용 가능 금액</div>
+      <div class="amount blue">₩550,000</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <header>
+    <h2>MONTHLY BUDGET</h2>
+    <span class="month"></span>
+  </header>
+  <div class="card">
+    <div class="label">TOTAL EXPENSE</div>
+    <div class="desc">이번 달 총 지출</div>
+    <div class="amount red">₩450,000</div>
+  </div>
+  <table>
+    <thead>
+      <tr><th>CATEGORY</th><th>EXPENSE</th></tr>
+    </thead>
+    <tbody id="categoryRows"></tbody>
+    <tfoot>
+      <tr class="total">
+        <td>TOTAL</td><td>₩450,000</td>
+      </tr>
+    </tfoot>
+  </table>
+  <div class="footer">
+    <span>9 CATEGORIES</span><span>UNIT : KRW</span>
+  </div>
+</section>
+
+<section>
+  <header>
+    <h2>TRANSACTIONS</h2>
+    <div class="controls">
+      <button id="dayBtn" class="active" onclick="setMode('day')">DAY</button>
+      <button id="monthBtn" onclick="setMode('month')">MONTH</button>
+    </div>
+  </header>
+  <div class="date-nav">
+    <button id="prev" onclick="moveDay(-1)">&#10094;</button>
+    <span id="selectedDate"></span>
+    <button id="next" onclick="moveDay(1)">&#10095;</button>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <div class="label" id="incomeLabel">DAILY INCOME</div>
+      <div class="amount green" id="incomeAmount">₩0</div>
+    </div>
+    <div class="card">
+      <div class="label" id="expenseLabel">DAILY EXPENSE</div>
+      <div class="amount red" id="expenseAmount">₩0</div>
+    </div>
+  </div>
+  <div class="filters">
+    <button class="active" data-filter="all" onclick="setFilter('all')">ALL</button>
+    <button data-filter="income" onclick="setFilter('income')">INCOME</button>
+    <button data-filter="expense" onclick="setFilter('expense')">EXPENSE</button>
+  </div>
+  <table>
+    <thead id="transactionHead"></thead>
+    <tbody id="transactionRows"></tbody>
+  </table>
+  <div class="footer">
+    <span id="recordCount">0 RECORDS</span>
+    <span>UNIT : KRW</span>
+  </div>
+</section>
+
+<section>
+  <header>
+    <h2>SAVINGS</h2>
+    <span class="month"></span>
+  </header>
+  <div class="grid">
+    <div class="card full">
+      <div class="label">TOTAL SAVINGS</div>
+      <div class="desc">현재 총 저축 금액</div>
+      <div class="amount">₩2,400,000</div>
+    </div>
+    <div class="card">
+      <div class="label">MONTHLY SAVINGS</div>
+      <div class="desc">이번 달 저축</div>
+      <div class="amount green">₩300,000</div>
+    </div>
+    <div class="card">
+      <div class="label">MONTHLY GOAL</div>
+      <div class="desc">이번 달 저축 목표</div>
+      <div class="amount blue">₩500,000</div>
+    </div>
+  </div>
+</section>
+
+</main>
+<script>
+const won = n => "₩" + n.toLocaleString("ko-KR");
+
+function koreaDate() {
+  return new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "Asia/Seoul",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).format(new Date());
+}
+
+const today = koreaDate();
+const currentMonth = today.slice(0, 7);
+let selected = today;
+let mode = "day";
+let filter = "all";
+
+document.querySelectorAll(".month").forEach(el => {
+  el.textContent = currentMonth.replace("-", " / ");
+});
+
+const categories = [
+  ["식비",120000,"#D5A09D"],
+  ["교통비",30000,"#8CA9CB"],
+  ["운동",20000,"#8EB9A2"],
+  ["공부",10000,"#A69AC7"],
+  ["고정지출",200000,"#999999"],
+  ["여가",50000,"#C99CB6"],
+  ["생활용품",10000,"#C7B58B"],
+  ["의류",5000,"#AD9686"],
+  ["기타",5000,"#777777"]
+];
+
+document.getElementById("categoryRows").innerHTML =
+  categories.map(([name,amount,color]) =>
+    `<tr>
+      <td><span class="category" style="border-color:${color}">${name}</span></td>
+      <td>${won(amount)}</td>
+    </tr>`
+  ).join("");
+
+// 디자인 확인용 가상 데이터
+// 실제 개인정보 및 API 인증 정보는 넣지 않습니다.
+const transactions = [
+  [today,"커피","식비",2000,"expense"],
+  [today,"점심 식사","식비",8000,"expense"],
+  [currentMonth+"-01","용돈","기타",1500000,"income"],
+  [currentMonth+"-01","식비","식비",110000,"expense"],
+  [currentMonth+"-01","교통비","교통비",30000,"expense"],
+  [currentMonth+"-01","운동","운동",20000,"expense"],
+  [currentMonth+"-01","공부","공부",10000,"expense"],
+  [currentMonth+"-01","고정지출","고정지출",200000,"expense"],
+  [currentMonth+"-01","여가","여가",50000,"expense"],
+  [currentMonth+"-01","생활용품","생활용품",10000,"expense"],
+  [currentMonth+"-01","의류","의류",5000,"expense"],
+  [currentMonth+"-01","기타","기타",5000,"expense"]
+];
+
+function setMode(value) {
+  mode = value;
+  render();
+}
+
+function setFilter(value) {
+  filter = value;
+  render();
+}
+
+function moveDay(n) {
+  const d = new Date(selected + "T12:00:00Z");
+  d.setUTCDate(d.getUTCDate() + n);
+  selected = d.toISOString().slice(0,10);
+  render();
+}
+
+function render() {
+  const daily = mode === "day";
+
+  document.getElementById("dayBtn").classList.toggle("active",daily);
+  document.getElementById("monthBtn").classList.toggle("active",!daily);
+  document.getElementById("prev").style.visibility = daily ? "visible" : "hidden";
+  document.getElementById("next").style.visibility = daily ? "visible" : "hidden";
+  document.getElementById("selectedDate").textContent =
+    (daily ? selected : currentMonth).replaceAll("-"," / ");
+
+  const period = transactions.filter(t =>
+    daily ? t[0] === selected : t[0].startsWith(currentMonth)
+  );
+
+  const sum = type => period
+    .filter(t => t[4] === type)
+    .reduce((a,t) => a + t[3],0);
+
+  document.getElementById("incomeLabel").textContent =
+    daily ? "DAILY INCOME" : "MONTHLY INCOME";
+  document.getElementById("expenseLabel").textContent =
+    daily ? "DAILY EXPENSE" : "MONTHLY EXPENSE";
+  document.getElementById("incomeAmount").textContent = won(sum("income"));
+  document.getElementById("expenseAmount").textContent = won(sum("expense"));
+
+  document.querySelectorAll("[data-filter]").forEach(b =>
+    b.classList.toggle("active",b.dataset.filter === filter)
+  );
+
+  const rows = period.filter(t =>
+    filter === "all" || t[4] === filter
+  ).sort((a,b) => b[0].localeCompare(a[0]));
+
+  document.getElementById("transactionHead").innerHTML =
+    `<tr>${daily ? "" : "<th>DATE</th>"}
+    <th>DESCRIPTION</th><th>CATEGORY</th><th>AMOUNT</th></tr>`;
+
+  document.getElementById("transactionRows").innerHTML =
+    rows.length ? rows.map(t =>
+      `<tr>
+        ${daily ? "" : `<td>${t[0].slice(5).replace("-",".")}</td>`}
+        <td>${t[1]}</td>
+        <td>${t[2]}</td>
+        <td class="${t[4]==="income"?"green":"red"}">
+          ${t[4]==="income"?"+":"−"}${won(t[3])}
+        </td>
+      </tr>`
+    ).join("") :
+    `<tr><td class="empty" colspan="${daily?3:4}">거래 내역 없음</td></tr>`;
+
+  document.getElementById("recordCount").textContent =
+    rows.length + " RECORDS";
+}
+
+render();
+</script>
+</body>
+</html>
