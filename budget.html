@@ -5,6 +5,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BUDGET</title>
+
+<script>
+(function () {
+  const allowed = ["summary", "budget", "transactions", "savings"];
+  const query = new URLSearchParams(location.search).get("view");
+  const hash = location.hash.slice(1);
+  const view = allowed.includes(query) ? query :
+               allowed.includes(hash) ? hash : "all";
+
+  document.documentElement.dataset.view = view;
+})();
+</script>
+
 <style>
 :root {
   color-scheme: dark;
@@ -17,7 +30,9 @@
   --text: #DEDEDE;
   --muted: #999999;
 }
+
 * { box-sizing: border-box; }
+
 body {
   margin: 0;
   padding: 8px;
@@ -26,18 +41,30 @@ body {
   font-family: Arial, "Malgun Gothic", sans-serif;
   font-size: 14px;
 }
+
 main {
   width: 100%;
   margin: auto;
 }
+
+/* 주소별 독립 화면 */
+html[data-view="summary"] section:not(#summary),
+html[data-view="budget"] section:not(#budget),
+html[data-view="transactions"] section:not(#transactions),
+html[data-view="savings"] section:not(#savings) {
+  display: none !important;
+}
+
+html:not([data-view="all"]) section {
+  margin-bottom: 0;
+}
+
 section {
   margin-bottom: 24px;
   border-bottom: 1px solid var(--blue);
   padding-bottom: 12px;
 }
-section:last-child {
-  margin-bottom: 0;
-}
+
 header {
   display: flex;
   align-items: center;
@@ -47,39 +74,45 @@ header {
   padding-bottom: 10px;
   margin-bottom: 12px;
 }
+
 h2 {
   margin: 0;
   font-size: 16px;
   letter-spacing: 1.4px;
 }
+
 .month {
   color: var(--blue);
   font-size: 13px;
 }
+
 .grid {
   display: grid;
   grid-template-columns: repeat(2,minmax(0,1fr));
   gap: 8px;
 }
+
 .card {
   background: var(--card);
   border: 1px solid var(--border);
   padding: 14px;
   min-width: 0;
 }
-.full {
-  grid-column: 1 / -1;
-}
+
+.full { grid-column: 1 / -1; }
+
 .label {
   font-size: 11px;
   letter-spacing: 1.2px;
   color: var(--muted);
 }
+
 .desc {
   font-size: 12px;
   margin-top: 6px;
   color: #B5B5B5;
 }
+
 .amount {
   font-size: clamp(18px,3vw,28px);
   font-weight: 600;
@@ -87,35 +120,44 @@ h2 {
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
+
 .full .amount { font-size: 30px; }
+
 .green { color: var(--green); }
 .red { color: var(--red); }
 .blue { color: var(--blue); }
+
 table {
   width: 100%;
   border-collapse: collapse;
   margin-top: 10px;
   font-size: 13px;
 }
+
 th, td {
   padding: 10px 8px;
   border-bottom: 1px solid var(--border);
   text-align: left;
 }
+
 th {
   color: var(--muted);
   font-size: 10px;
   letter-spacing: 1px;
 }
+
 th:last-child, td:last-child {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
+
 .category {
   border-left: 3px solid var(--blue);
   padding-left: 10px;
 }
+
 .total { font-weight: bold; }
+
 .footer {
   display: flex;
   justify-content: space-between;
@@ -125,6 +167,7 @@ th:last-child, td:last-child {
   color: var(--muted);
   letter-spacing: 1px;
 }
+
 button {
   background: transparent;
   color: var(--muted);
@@ -134,19 +177,23 @@ button {
   cursor: pointer;
   border-radius: 0;
 }
+
 button:hover, button.active {
   color: var(--blue);
   border-color: var(--blue);
   background: #27303A;
 }
+
 button:disabled {
   opacity: .35;
   cursor: default;
 }
+
 .controls {
   display: flex;
   gap: 5px;
 }
+
 .date-nav {
   display: flex;
   align-items: center;
@@ -154,16 +201,19 @@ button:disabled {
   padding-bottom: 10px;
   color: var(--blue);
 }
+
 .filters {
   display: flex;
   gap: 6px;
   margin-top: 12px;
 }
+
 .empty {
   text-align: center !important;
   padding: 24px 8px;
   color: var(--muted);
 }
+
 .pagination {
   display: flex;
   justify-content: center;
@@ -173,12 +223,14 @@ button:disabled {
   font-size: 11px;
   color: var(--muted);
 }
+
 .preview {
   color: var(--muted);
   font-size: 10px;
   text-align: right;
   margin-bottom: 10px;
 }
+
 @media(max-width:480px) {
   body { padding: 5px; }
   .card { padding: 10px; }
@@ -189,12 +241,15 @@ button:disabled {
 }
 </style>
 </head>
+
 <body>
 <main>
 
 <div class="preview">
 DESIGN PREVIEW · 데이터 연동 전
 </div>
+
+<!-- 1. MONTHLY SUMMARY -->
 
 <section id="summary">
   <header>
@@ -235,6 +290,8 @@ DESIGN PREVIEW · 데이터 연동 전
   </div>
 </section>
 
+<!-- 2. MONTHLY BUDGET -->
+
 <section id="budget">
   <header>
     <h2>MONTHLY BUDGET</h2>
@@ -268,6 +325,8 @@ DESIGN PREVIEW · 데이터 연동 전
     <span>UNIT : KRW</span>
   </div>
 </section>
+
+<!-- 3. TRANSACTIONS -->
 
 <section id="transactions">
   <header>
@@ -325,6 +384,8 @@ DESIGN PREVIEW · 데이터 연동 전
     <span>UNIT : KRW</span>
   </div>
 </section>
+
+<!-- 4. SAVINGS -->
 
 <section id="savings">
   <header>
@@ -405,6 +466,7 @@ document.getElementById("categoryRows").innerHTML =
   ).join("");
 
 // 디자인 확인용 가상 데이터
+
 const transactions = [
   [today,"커피","식비",2000,"expense"],
   [today,"점심 식사","식비",8000,"expense"],
@@ -536,25 +598,16 @@ function render() {
 
 render();
 
-// 주소에 따라 개별 위젯 표시
-const view = new URLSearchParams(location.search).get("view");
+window.addEventListener("hashchange", () => {
+  const allowed = ["summary","budget","transactions","savings"];
+  const hash = location.hash.slice(1);
+  const query = new URLSearchParams(location.search).get("view");
 
-const allowedViews = [
-  "summary",
-  "budget",
-  "transactions",
-  "savings"
-];
-
-if (allowedViews.includes(view)) {
-  document.querySelectorAll("main > section").forEach(section => {
-    if (section.id !== view) {
-      section.style.display = "none";
-    } else {
-      section.style.marginBottom = "0";
-    }
-  });
-}
+  document.documentElement.dataset.view =
+    allowed.includes(query) ? query :
+    allowed.includes(hash) ? hash : "all";
+});
 </script>
+
 </body>
 </html>
